@@ -1,0 +1,8 @@
+com\nexus\evolution\config\OpenApiConfig.class
+com\nexus\evolution\repository\UserRepository.class
+com\nexus\evolution\config\SecurityConfig.class
+com\nexus\evolution\model\Roles.class
+com\nexus\evolution\controller\UserController.class
+com\nexus\evolution\service\UserService.class
+com\nexus\evolution\NexusEvolutionAcademyApplication.class
+com\nexus\evolution\entity\User.class
