@@ -1,9 +1,6 @@
-package com.nexus.evolution.service;
+package com.nexus.evolution.enrollment;
 
-import com.nexus.evolution.entity.Enrollment;
-import com.nexus.evolution.model.EnrollmentStatus;
-import com.nexus.evolution.entity.Course;
-import com.nexus.evolution.repository.EnrollmentRepository;
+import com.nexus.evolution.course.Course;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;

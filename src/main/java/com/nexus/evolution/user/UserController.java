@@ -1,13 +1,10 @@
-package com.nexus.evolution.controller;
+package com.nexus.evolution.user;
 
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import com.nexus.evolution.entity.User;
-import com.nexus.evolution.service.UserService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

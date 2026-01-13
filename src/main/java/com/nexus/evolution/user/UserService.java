@@ -1,11 +1,9 @@
-package com.nexus.evolution.service;
+package com.nexus.evolution.user;
 
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
-import com.nexus.evolution.entity.User;
-import com.nexus.evolution.repository.UserRepository;
 
 @Service
 public class UserService {

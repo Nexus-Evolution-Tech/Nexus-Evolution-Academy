@@ -1,4 +1,4 @@
-package com.nexus.evolution.model;
+package com.nexus.evolution.enrollment;
 
 public enum EnrollmentStatus {
 	PENDING,

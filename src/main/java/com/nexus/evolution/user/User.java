@@ -1,6 +1,4 @@
-package com.nexus.evolution.entity;
-
-import com.nexus.evolution.model.Role;
+package com.nexus.evolution.user;
 
 import jakarta.persistence.*;
 import lombok.*;

@@ -1,4 +1,4 @@
-package com.nexus.evolution.model;
+package com.nexus.evolution.user;
 
 public enum Role {
 	OWNER, //Controle total: criar cursos, gerenciar pagamentos, adicionar admins, ver relatórios, deletar qualquer conteúdo.

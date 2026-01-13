@@ -1,7 +1,4 @@
-package com.nexus.evolution.controller;
-
-import com.nexus.evolution.entity.Course;
-import com.nexus.evolution.service.CourseService;
+package com.nexus.evolution.course;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 

@@ -1,10 +1,10 @@
-package com.nexus.evolution.entity;
+package com.nexus.evolution.enrollment;
 
 import java.time.LocalDateTime;
 
-import com.nexus.evolution.model.EnrollmentStatus;
-import com.nexus.evolution.entity.Course;
-import com.nexus.evolution.entity.User;
+import com.nexus.evolution.course.Course;
+import com.nexus.evolution.user.User;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;

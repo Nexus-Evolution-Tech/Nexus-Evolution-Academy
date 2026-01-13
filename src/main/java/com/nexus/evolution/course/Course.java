@@ -1,4 +1,4 @@
-package com.nexus.evolution.entity;
+package com.nexus.evolution.course;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -1,4 +1,4 @@
-package com.nexus.evolution.controller;
+package com.nexus.evolution.enrollment;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,10 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.nexus.evolution.entity.Course;
-import com.nexus.evolution.entity.Enrollment;
-import com.nexus.evolution.model.EnrollmentStatus;
-import com.nexus.evolution.service.EnrollmentService;
+import com.nexus.evolution.course.Course;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 

@@ -1,8 +1,7 @@
-package com.nexus.evolution.repository;
+package com.nexus.evolution.course;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.nexus.evolution.entity.Course;
 import java.util.List;
 import java.util.Optional;
 

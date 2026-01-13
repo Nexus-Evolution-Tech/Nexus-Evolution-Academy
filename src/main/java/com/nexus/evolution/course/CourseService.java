@@ -1,13 +1,10 @@
-package com.nexus.evolution.service;
+package com.nexus.evolution.course;
 
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
-
-import com.nexus.evolution.entity.Course;
-import com.nexus.evolution.repository.CourseRepository;
 
 @Service
 public class CourseService {

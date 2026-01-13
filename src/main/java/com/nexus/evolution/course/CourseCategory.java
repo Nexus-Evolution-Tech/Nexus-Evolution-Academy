@@ -1,4 +1,4 @@
-package com.nexus.evolution.model;
+package com.nexus.evolution.course;
 
 public enum CourseCategory {
 	TECHNOLOGY, // Programming, Data Science, Web, Backend, DevOps, AI, Digital Marketing...
