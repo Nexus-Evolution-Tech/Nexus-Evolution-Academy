@@ -1,3 +1,13 @@
+# Pasta de compilação do Maven (O mais importante!)
+/target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Arquivos do STS / Eclipse
+.settings/
+.project
+.classpath
+bin/
+
 # Compiled class file
 *.class
 
