@@ -17,13 +17,16 @@ public class SecurityConfig {
 	@Bean
 	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 	    http
-	        .csrf(csrf -> csrf.disable())  // CSRF desativado
+	        .csrf(csrf -> csrf.disable())
 	        .authorizeHttpRequests(auth -> auth
-	            .requestMatchers(HttpMethod.GET, "/**").permitAll()   // GET público
-	            .requestMatchers(HttpMethod.POST, "/**").authenticated() // POST precisa autenticar
-	            .anyRequest().authenticated() // qualquer outro método também precisa autenticar
+	            .requestMatchers(HttpMethod.GET, "/**").permitAll()
+	            .requestMatchers(HttpMethod.POST, "/**").authenticated()
+	            .anyRequest().authenticated()
 	        )
-	        .httpBasic(Customizer.withDefaults()); // Basic Auth
+	        // Adicione formLogin para que a tela de login funcione
+	        .formLogin(Customizer.withDefaults()) 
+	        // Você pode manter o httpBasic se quiser testar via Postman também
+	        .httpBasic(Customizer.withDefaults()); 
 
 	    return http.build();
 	}
