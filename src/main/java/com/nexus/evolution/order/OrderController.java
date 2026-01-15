@@ -1,0 +1,40 @@
+package com.nexus.evolution.order;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import com.nexus.evolution.order.dto.CreateOrderRequest;
+import com.nexus.evolution.order.dto.OrderResponse;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@RestController
+@RequestMapping("/orders")
+@Tag(name = "Pedidos", description = "Endpoint para gerenciamento de pedidos")
+public class OrderController {
+
+    private final OrderService service;
+
+    public OrderController(OrderService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    public ResponseEntity<Long> create(@RequestBody CreateOrderRequest dto) {
+        Long id = service.create(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(id);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<OrderResponse> get(@PathVariable Long id) {
+        return ResponseEntity.ok(service.findById(id));
+    }
+    
+    @GetMapping
+    public ResponseEntity<List<OrderResponse>> getAll(){
+    	return ResponseEntity.ok(service.findAll());
+    }
+}

@@ -21,7 +21,7 @@ public class EnrollmentService {
     }
 
     public Enrollment enrollUser(Enrollment enrollment) {
-        enrollment.setPurchaseDate(java.time.LocalDateTime.now());
+        enrollment.setEnrolledAt(java.time.LocalDateTime.now());
         return enrollmentRepository.save(enrollment);
     }
 
