@@ -57,6 +57,7 @@ public class PricingPlanService {
 	
 	private PricingPlanResponse mapToResponse(PricingPlan plan) {
 		return new PricingPlanResponse(
+				plan.getId(),
 	            plan.getPrice(),
 	            plan.getInstallments(),
 	            plan.getRecurrence(),

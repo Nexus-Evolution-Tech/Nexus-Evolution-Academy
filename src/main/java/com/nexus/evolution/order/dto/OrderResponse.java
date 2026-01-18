@@ -5,6 +5,7 @@ import com.nexus.evolution.order.OrderStatus;
 public record OrderResponse(
 	    Long id,
 	    OrderStatus status,
+	    Long userId,
 	    Long productId,
 	    Long offerId,
 	    Long pricingPlanId,

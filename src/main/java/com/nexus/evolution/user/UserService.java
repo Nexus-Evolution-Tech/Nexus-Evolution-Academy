@@ -24,7 +24,6 @@ public class UserService {
     @Transactional
     public Long create(CreateUserRequest dto) {
         User user = new User();
-        user.setId(dto.id());
         user.setEmail(dto.email());
         user.setPassword(dto.password());
         user.setRole(dto.role());

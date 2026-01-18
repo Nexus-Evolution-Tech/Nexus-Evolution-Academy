@@ -73,6 +73,7 @@ public class OrderService {
     	return new OrderResponse(
                 order.getId(),
                 order.getStatus(),
+                order.getUser().getId(),
                 order.getProduct().getId(),
                 order.getOffer().getId(),
                 order.getPricingPlan().getId(),
