@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import com.nexus.evolution.course.aggregate.ModuleLesson;
@@ -16,8 +17,6 @@ import com.nexus.evolution.course.dto.CreateModuleRequest;
 import com.nexus.evolution.course.dto.LessonResponse;
 import com.nexus.evolution.course.dto.ModuleResponse;
 import com.nexus.evolution.course.dto.UpdateCourseRequest;
-
-import jakarta.transaction.Transactional;
 
 @Service
 public class CourseService {
@@ -75,7 +74,7 @@ public class CourseService {
 	    module.getLessons().add(lesson);
 	}
 	
-	@Transactional
+	@Transactional(readOnly = true)
 	public List<CourseSummaryResponse> findAll() {
 	    return courseRepository.findAll().stream()
 	        .map(c -> new CourseSummaryResponse(
@@ -86,7 +85,7 @@ public class CourseService {
 	        .toList();
 	}
 	
-	@Transactional
+	@Transactional(readOnly = true)
 	public CourseResponse findById(Long id) {
 	    Course course = courseRepository.findById(id)
 	        .orElseThrow();

@@ -12,7 +12,7 @@ import com.nexus.evolution.order.dto.OrderResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
-@RequestMapping("/orders")
+@RequestMapping("api/v1/orders")
 @Tag(name = "Pedidos", description = "Endpoint para gerenciamento de pedidos")
 public class OrderController {
 

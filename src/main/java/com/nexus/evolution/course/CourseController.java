@@ -27,34 +27,22 @@ public class CourseController {
         this.courseService = courseService;
     }
 
-    // ========================
-    // CREATE
-    // ========================
     @PostMapping
     public ResponseEntity<Long> create(@Valid @RequestBody CreateCourseRequest dto) {
         Long id = courseService.createCourse(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
 
-    // ========================
-    // LIST ALL
-    // ========================
     @GetMapping
-    public List<CourseSummaryResponse> list() {
-        return courseService.findAll();
+    public ResponseEntity<List<CourseSummaryResponse>> list() {
+        return ResponseEntity.ok(courseService.findAll());
     }
 
-    // ========================
-    // GET BY ID (DETAIL)
-    // ========================
     @GetMapping("/{id}")
-    public CourseResponse detail(@PathVariable Long id) {
-        return courseService.findById(id);
+    public ResponseEntity<CourseResponse> detail(@PathVariable Long id) {
+        return ResponseEntity.ok(courseService.findById(id));
     }
 
-    // ========================
-    // UPDATE
-    // ========================
     @PutMapping("/{id}")
     public ResponseEntity<Void> update(
             @PathVariable Long id,
@@ -64,18 +52,12 @@ public class CourseController {
         return ResponseEntity.noContent().build();
     }
 
-    // ========================
-    // DELETE
-    // ========================
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         courseService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
-    // ========================
-    // ADD MODULE
-    // ========================
     @PostMapping("/{courseId}/modules")
     public ResponseEntity<Void> addModule(
             @PathVariable Long courseId,
@@ -85,9 +67,6 @@ public class CourseController {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
-    // ========================
-    // ADD LESSON
-    // ========================
     @PostMapping("/{courseId}/modules/{moduleId}/lessons")
     public ResponseEntity<Void> addLesson(
             @PathVariable Long courseId,

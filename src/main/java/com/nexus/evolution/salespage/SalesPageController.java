@@ -1,5 +1,7 @@
 package com.nexus.evolution.salespage;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,12 +26,13 @@ public class SalesPageController {
     }
 
     @PostMapping
-    public Long create(@RequestBody CreateSalesPageRequest dto) {
-        return salesPageService.create(dto);
+    public ResponseEntity<Long> create(@RequestBody CreateSalesPageRequest dto) {
+        Long id = salesPageService.create(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
 
     @GetMapping("/{slug}")
-    public SalesPageResponse getBySlug(@PathVariable String slug) {
-        return salesPageService.findBySlug(slug);
+    public ResponseEntity<SalesPageResponse> getBySlug(@PathVariable String slug) {
+        return ResponseEntity.ok(salesPageService.findBySlug(slug));
     }
 }

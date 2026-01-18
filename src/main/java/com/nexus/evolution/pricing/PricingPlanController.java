@@ -2,6 +2,8 @@ package com.nexus.evolution.pricing;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,22 +30,24 @@ public class PricingPlanController {
     }
 
     @PostMapping
-    public Long create(@RequestBody CreatePricingPlanRequest dto) {
-        return pricingService.create(dto);
+    public ResponseEntity<Long> create(@RequestBody CreatePricingPlanRequest dto) {
+        Long id = pricingService.create(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
 
     @PutMapping("/{id}")
-    public Long update(@PathVariable Long id, @RequestBody UpdatePricingPlanRequest dto) {
-        return pricingService.update(id, dto);
+    public ResponseEntity<Long> update(@PathVariable Long id, @RequestBody UpdatePricingPlanRequest dto) {
+        pricingService.update(id, dto);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}")
-    public PricingPlanResponse get(@PathVariable Long id) {
-        return pricingService.findById(id);
+    public ResponseEntity<PricingPlanResponse> get(@PathVariable Long id) {
+        return ResponseEntity.ok(pricingService.findById(id));
     }
 
     @GetMapping
-    public List<PricingPlanResponse> getAll() {
-        return pricingService.findAll();
+    public ResponseEntity<List<PricingPlanResponse>> getAll() {
+        return ResponseEntity.ok(pricingService.findAll());
     }
 }

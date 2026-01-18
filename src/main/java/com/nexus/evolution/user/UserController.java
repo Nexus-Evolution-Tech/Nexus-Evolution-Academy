@@ -4,13 +4,18 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import com.nexus.evolution.user.dto.CreateUserRequest;
+import com.nexus.evolution.user.dto.UpdateUserRequest;
+import com.nexus.evolution.user.dto.UserResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping("api/v1/users")
 @Tag(name = "Usuários", description = "Endpoint para gerenciar usuários")
 public class UserController {
 
@@ -23,34 +28,39 @@ public class UserController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Cria um novo usuário")
-    public User create(@RequestBody User user) {
-        return userService.create(user);
+    public ResponseEntity<Long> create(@RequestBody CreateUserRequest dto) {
+    	Long id = userService.create(dto);
+    	return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
 
     @GetMapping
     @Operation(summary = "Lista todos os usuários")
-    public List<User> list() {
-        return userService.findAll();
+    public ResponseEntity<List<UserResponse>> list() {
+        return ResponseEntity.ok(userService.findAll());
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Obter usuário por id")
-    public Optional<User> getById(@PathVariable Long id) {
-        return userService.findById(id);
+    public ResponseEntity<UserResponse> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.findById(id));
     }
 
     @PutMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Atualizar um usuário")
-    public User update(@PathVariable Long id, @RequestBody User user) {
-        // Garantimos que o ID da URL seja o ID do objeto atualizado
-        user.setId(id);
-        return userService.update(user);
+    public ResponseEntity<Void> update(
+        @PathVariable Long id,
+        @RequestBody UpdateUserRequest dto
+    ) {
+        userService.update(id, dto);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Excluir um usuário")
-    public void delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         userService.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }

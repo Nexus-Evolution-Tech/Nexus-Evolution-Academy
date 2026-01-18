@@ -3,14 +3,13 @@ package com.nexus.evolution.product;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.nexus.evolution.course.Course;
 import com.nexus.evolution.course.CourseRepository;
 import com.nexus.evolution.product.dto.CreateProductRequest;
 import com.nexus.evolution.product.dto.ProductResponse;
 import com.nexus.evolution.product.dto.UpdateProductRequest;
-
-import jakarta.transaction.Transactional;
 
 @Service
 public class ProductService {
@@ -26,7 +25,7 @@ public class ProductService {
         this.courseRepository = courseRepository;
     }
     
-    @Transactional
+    @Transactional(readOnly = true)
     public List<ProductResponse> findAll(){
     	return productRepository.findAll().stream().map(this::mapToResponse).toList();
     }
@@ -48,7 +47,7 @@ public class ProductService {
         return productRepository.save(product).getId();
     }
     
-    @Transactional
+    @Transactional(readOnly = true)
     public ProductResponse findById(Long id) {
         Product product = productRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Produto não encontrado"));

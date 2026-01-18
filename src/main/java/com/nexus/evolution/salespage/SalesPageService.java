@@ -4,14 +4,13 @@ import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.nexus.evolution.product.ProductRepository;
 import com.nexus.evolution.salespage.aggregate.SalesSection;
 import com.nexus.evolution.salespage.dto.CreateSalesPageRequest;
 import com.nexus.evolution.salespage.dto.SalesPageResponse;
 import com.nexus.evolution.salespage.dto.SalesSectionResponse;
-
-import jakarta.transaction.Transactional;
 
 @Service
 public class SalesPageService {
@@ -37,7 +36,8 @@ public class SalesPageService {
 
         return salesPageRepository.save(page).getId();
     }
-
+    
+    @Transactional(readOnly = true)
     public SalesPageResponse findBySlug(String slug) {
         SalesPage page = salesPageRepository.findBySlugAndActiveTrue(slug)
             .orElseThrow();

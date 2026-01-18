@@ -65,7 +65,7 @@ public class OfferService {
         return mapToResponse(offer);
     }
     
-    @Transactional
+    @Transactional(readOnly = true)
     public List<OfferResponse> findAll(){
     	return offerRepository.findAll().stream().map(this::mapToResponse).toList();
     }

@@ -3,12 +3,12 @@ package com.nexus.evolution.pricing;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.nexus.evolution.pricing.dto.CreatePricingPlanRequest;
 import com.nexus.evolution.pricing.dto.PricingPlanResponse;
 import com.nexus.evolution.pricing.dto.UpdatePricingPlanRequest;
 
-import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 
 @Service
@@ -42,7 +42,7 @@ public class PricingPlanService {
 		return pricingRepository.save(plan).getId();
 	}
 	
-	@Transactional
+	@Transactional(readOnly = true)
 	public PricingPlanResponse findById(Long id) {
 		PricingPlan plan = pricingRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("PricingPlan não encontrado"));
@@ -50,7 +50,7 @@ public class PricingPlanService {
 		return mapToResponse(plan);
 	}
 	
-	@Transactional
+	@Transactional(readOnly = true)
 	public List<PricingPlanResponse> findAll() {
 		return pricingRepository.findAll().stream().map(this::mapToResponse).toList();
 	}
