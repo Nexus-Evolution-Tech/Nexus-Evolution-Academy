@@ -8,13 +8,17 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "lessons")
+@Table(name = "lessons",
+uniqueConstraints = {
+    @UniqueConstraint(columnNames = {"module_id", "order_index"})
+})
 @Getter
 @Setter
 @NoArgsConstructor
