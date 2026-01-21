@@ -12,7 +12,10 @@ import com.nexus.evolution.course.dto.CourseSummaryResponse;
 import com.nexus.evolution.course.dto.CreateCourseRequest;
 import com.nexus.evolution.course.dto.CreateLessonRequest;
 import com.nexus.evolution.course.dto.CreateModuleRequest;
+import com.nexus.evolution.course.dto.ReorderRequest;
 import com.nexus.evolution.course.dto.UpdateCourseRequest;
+import com.nexus.evolution.course.dto.UpdateLessonRequest;
+import com.nexus.evolution.course.dto.UpdateModuleRequest;
 
 import java.util.List;
 
@@ -43,7 +46,7 @@ public class CourseController {
         return ResponseEntity.ok(courseService.findById(id));
     }
 
-    @PutMapping("/{id}")
+    @PatchMapping("/{id}") // parcial update: null não é atualizado
     public ResponseEntity<Void> update(
             @PathVariable Long id,
             @Valid @RequestBody UpdateCourseRequest dto
@@ -56,6 +59,61 @@ public class CourseController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         courseService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+    
+    //Modules
+    @PatchMapping("/{courseId}/modules/{moduleId}")
+    public ResponseEntity<Void> updateModule(
+            @PathVariable Long courseId,
+            @PathVariable Long moduleId,
+            @RequestBody UpdateModuleRequest dto) {
+        courseService.updateModule(courseId, moduleId, dto);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{courseId}/modules/{moduleId}")
+    public ResponseEntity<Void> deleteModule(
+            @PathVariable Long courseId,
+            @PathVariable Long moduleId) {
+        courseService.deleteModule(courseId, moduleId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{courseId}/modules/reorder")
+    public ResponseEntity<Void> reorderModules(
+            @PathVariable Long courseId,
+            @RequestBody ReorderRequest dto) {
+        courseService.reorderModules(courseId, dto);
+        return ResponseEntity.ok().build();
+    }
+
+    // Lessons
+    @PatchMapping("/{courseId}/modules/{moduleId}/lessons/{lessonId}")
+    public ResponseEntity<Void> updateLesson(
+            @PathVariable Long courseId,
+            @PathVariable Long moduleId,
+            @PathVariable Long lessonId,
+            @RequestBody UpdateLessonRequest dto) {
+        courseService.updateLesson(courseId, moduleId, lessonId, dto);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{courseId}/modules/{moduleId}/lessons/{lessonId}")
+    public ResponseEntity<Void> deleteLesson(
+            @PathVariable Long courseId,
+            @PathVariable Long moduleId,
+            @PathVariable Long lessonId) {
+        courseService.deleteLesson(courseId, moduleId, lessonId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{courseId}/modules/{moduleId}/lessons/reorder")
+    public ResponseEntity<Void> reorderLessons(
+            @PathVariable Long courseId,
+            @PathVariable Long moduleId,
+            @RequestBody ReorderRequest dto) {
+        courseService.reorderLessons(courseId, moduleId, dto);
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{courseId}/modules")

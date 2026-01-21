@@ -59,6 +59,9 @@ public class EnrollmentService {
                 return new CourseSummaryResponse(
                     course.getId(),
                     course.getTitle(),
+                    course.getDescription(),
+                    course.getPrice(),
+                    course.getCategory(),
                     course.getStatus()
                 );
             })

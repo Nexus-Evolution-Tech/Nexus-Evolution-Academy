@@ -24,6 +24,7 @@ public class UserService {
     @Transactional
     public Long create(CreateUserRequest dto) {
         User user = new User();
+        user.setNome(dto.nome());
         user.setEmail(dto.email());
         user.setPassword(dto.password());
         user.setRole(dto.role());
@@ -50,8 +51,9 @@ public class UserService {
     	User user = userRepository.findById(id)
     			.orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
     	
-    	if (dto.email() != null) user.setEmail(dto.email());
-    	if (dto.role() != null) user.setRole(dto.role());
+    	user.setNome(dto.nome());
+    	user.setEmail(dto.email());
+    	user.setRole(dto.role());
     }
     
     public void deleteById(Long id) {
@@ -64,6 +66,7 @@ public class UserService {
     private UserResponse mapToResponse(User user) {
     	return new UserResponse(
     			user.getId(),
+    			user.getNome(),
     			user.getEmail(),
     			user.getRole()
     		);

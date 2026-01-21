@@ -1,5 +1,6 @@
 package com.nexus.evolution.course;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,7 +36,7 @@ public class Course {
     private String description;
     
     @Column(nullable = false)
-    private Double price;
+    private BigDecimal price;
     
     @Enumerated(EnumType.STRING)
     private CourseCategory category;

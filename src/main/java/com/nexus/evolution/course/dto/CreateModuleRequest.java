@@ -2,5 +2,5 @@ package com.nexus.evolution.course.dto;
 
 public record CreateModuleRequest(
 	String title,
-	Integer order
+	Integer orderIndex
 ) {}

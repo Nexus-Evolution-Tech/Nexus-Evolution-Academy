@@ -4,7 +4,7 @@ public record LessonResponse(
 	    Long id,
 	    String title,
 	    String videoUrl,
-	    Integer order,
+	    Integer orderIndex,
 	    Integer duration
 	) {}
 
