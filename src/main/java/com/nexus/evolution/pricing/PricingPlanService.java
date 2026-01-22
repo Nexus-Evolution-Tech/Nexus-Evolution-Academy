@@ -20,22 +20,22 @@ public class PricingPlanService {
     }
 	
 	@Transactional
-	public Long create(CreatePricingPlanRequest dto) {
+	public Long create(CreatePricingPlanRequest dto, Recurrence recurrence) {
 		PricingPlan plan = new PricingPlan();
 		plan.setPrice(dto.price());
 		plan.setInstallments(dto.installments());
-		plan.setRecurrence(dto.recurrence());
+		plan.setRecurrence(recurrence);
 		plan.setCurrency(dto.currency());
 		return pricingRepository.save(plan).getId();
 	}
 	
 	@Transactional
-	public Long update(Long id, UpdatePricingPlanRequest dto) {
+	public Long update(Long id, UpdatePricingPlanRequest dto, Recurrence recurrence) {
 		PricingPlan plan = pricingRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("PricingPlan não encontrado"));
 		if (dto.price() != null) plan.setPrice(dto.price());
 		if (dto.installments() != null) plan.setInstallments(dto.installments());
-		if (dto.recurrence() != null) plan.setRecurrence(dto.recurrence());
+		plan.setRecurrence(recurrence);
 		if (dto.currency() != null) plan.setCurrency(dto.currency());
 		if (dto.active() != null) plan.setActive(dto.active());
 		

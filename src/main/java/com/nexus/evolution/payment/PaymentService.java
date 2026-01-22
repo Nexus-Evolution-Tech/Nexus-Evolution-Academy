@@ -23,13 +23,13 @@ public class PaymentService {
     }
 
     @Transactional
-    public Long create(CreatePaymentRequest dto, String rawPayload) {
+    public Long create(CreatePaymentRequest dto, PaymentMethod method, String rawPayload) {
         Order order = orderRepository.findById(dto.orderId())
             .orElseThrow(() -> new RuntimeException("Order não encontrada"));
 
         Payment payment = new Payment();
         payment.setOrder(order);
-        payment.setMethod(dto.method());
+        payment.setMethod(method);
         payment.setStatus(PaymentStatus.PENDING);
         payment.setRawPayload(rawPayload);
 

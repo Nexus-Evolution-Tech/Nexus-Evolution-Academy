@@ -22,12 +22,12 @@ public class UserService {
     }
     
     @Transactional
-    public Long create(CreateUserRequest dto) {
+    public Long create(CreateUserRequest dto, Role role) {
         User user = new User();
         user.setNome(dto.nome());
         user.setEmail(dto.email());
         user.setPassword(dto.password());
-        user.setRole(dto.role());
+        user.setRole(role);
         
         return userRepository.save(user).getId();
     }
@@ -46,14 +46,14 @@ public class UserService {
     }
     
     @Transactional
-    public void update(Long id, UpdateUserRequest dto) {
+    public void update(Long id, UpdateUserRequest dto, Role role) {
         // No Spring Data JPA, o .save() atualiza se o ID já existir no banco
     	User user = userRepository.findById(id)
     			.orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
     	
     	user.setNome(dto.nome());
     	user.setEmail(dto.email());
-    	user.setRole(dto.role());
+    	user.setRole(role);
     }
     
     public void deleteById(Long id) {

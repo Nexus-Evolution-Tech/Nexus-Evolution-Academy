@@ -7,11 +7,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.nexus.evolution.enrollment.EnrollmentStatus;
 import com.nexus.evolution.user.dto.CreateUserRequest;
 import com.nexus.evolution.user.dto.UpdateUserRequest;
 import com.nexus.evolution.user.dto.UserResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
@@ -25,12 +28,17 @@ public class UserController {
         this.userService = userService;
     }
 
-    @PostMapping
+    @PostMapping("/role/{role}")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Cria um novo usuário")
-    public ResponseEntity<Long> create(@RequestBody CreateUserRequest dto) {
-    	Long id = userService.create(dto);
-    	return ResponseEntity.status(HttpStatus.CREATED).body(id);
+    public ResponseEntity<Long> create(
+            @Parameter(description = "Tipo do usuário", schema = @Schema(implementation = Role.class))
+            @PathVariable("role") Role role,
+            @RequestBody CreateUserRequest dtoBody // se quiser receber mais campos no body
+    ) {
+        // se preferir, sobrescreve dtoBody.type() com o path var 'type' antes de criar
+        Long id = userService.create(dtoBody, role);
+        return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
 
     @GetMapping
@@ -45,14 +53,16 @@ public class UserController {
         return ResponseEntity.ok(userService.findById(id));
     }
 
-    @PutMapping("/{id}")
+    @PatchMapping("/{id}/role/{role}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Atualizar um usuário")
-    public ResponseEntity<Void> update(
-        @PathVariable Long id,
-        @RequestBody UpdateUserRequest dto
+    public ResponseEntity<Void> updateType(
+            @PathVariable Long id,
+            @Parameter(description = "Novo tipo do usuário", schema = @Schema(implementation = Role.class))
+            @PathVariable("role") Role role,
+            @RequestBody UpdateUserRequest dtoBody
     ) {
-        userService.update(id, dto);
+        userService.update(id, dtoBody, role);
         return ResponseEntity.noContent().build();
     }
 

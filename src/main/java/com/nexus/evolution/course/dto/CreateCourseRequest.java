@@ -14,8 +14,5 @@ public record CreateCourseRequest(
 	
 	@NotNull
 	@DecimalMin(value = "0.0", inclusive = true)
-	BigDecimal price,
-	
-	CourseCategory category,
-	CourseStatus status
+	BigDecimal price
 ) {}

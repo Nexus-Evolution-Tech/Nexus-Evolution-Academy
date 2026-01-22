@@ -11,6 +11,8 @@ import com.nexus.evolution.enrollment.dto.CreateEnrollmentRequest;
 import com.nexus.evolution.enrollment.dto.EnrollmentResponse;
 import com.nexus.evolution.enrollment.dto.UpdateEnrollmentStatusRequest;
 
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
@@ -55,14 +57,13 @@ public class EnrollmentController {
         );
     }
 
-    @PutMapping("/{id}/status")
+    @PatchMapping("/{id}/status/{status}")
     public ResponseEntity<Void> updateStatus(
         @PathVariable Long id,
-        @RequestBody EnrollmentStatus status
+        @Parameter(description = "Status da matrícula", schema = @Schema(implementation = EnrollmentStatus.class))
+        @PathVariable("status") EnrollmentStatus status
     ) {
-        enrollmentService.updateStatus(
-            new UpdateEnrollmentStatusRequest(id, status)
-        );
+        enrollmentService.updateStatus(new UpdateEnrollmentStatusRequest(id, status));
         return ResponseEntity.noContent().build();
     }
 }

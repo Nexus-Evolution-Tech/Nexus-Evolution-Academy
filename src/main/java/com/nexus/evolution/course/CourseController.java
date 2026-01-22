@@ -1,5 +1,7 @@
 package com.nexus.evolution.course;
 
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
@@ -16,6 +18,7 @@ import com.nexus.evolution.course.dto.ReorderRequest;
 import com.nexus.evolution.course.dto.UpdateCourseRequest;
 import com.nexus.evolution.course.dto.UpdateLessonRequest;
 import com.nexus.evolution.course.dto.UpdateModuleRequest;
+import com.nexus.evolution.user.Role;
 
 import java.util.List;
 
@@ -30,9 +33,13 @@ public class CourseController {
         this.courseService = courseService;
     }
 
-    @PostMapping
-    public ResponseEntity<Long> create(@Valid @RequestBody CreateCourseRequest dto) {
-        Long id = courseService.createCourse(dto);
+    @PostMapping("/category/{category}")
+    public ResponseEntity<Long> create(
+    		@Parameter(description = "Categoria do curso", schema = @Schema(implementation = CourseCategory.class))
+            @PathVariable("category") CourseCategory category,
+    		@Valid @RequestBody CreateCourseRequest dto
+    ) {
+        Long id = courseService.createCourse(dto, category);
         return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
 
@@ -46,12 +53,16 @@ public class CourseController {
         return ResponseEntity.ok(courseService.findById(id));
     }
 
-    @PatchMapping("/{id}") // parcial update: null não é atualizado
+    @PatchMapping("/{id}/category/{category}/status/{status}") // parcial update: null não é atualizado
     public ResponseEntity<Void> update(
             @PathVariable Long id,
+            @Parameter(description = "Categoria do curso", schema = @Schema(implementation = CourseCategory.class))
+            @PathVariable("category") CourseCategory category,
+            @Parameter(description = "Status do curso", schema = @Schema(implementation = CourseStatus.class))
+            @PathVariable("status") CourseStatus status,
             @Valid @RequestBody UpdateCourseRequest dto
     ) {
-        courseService.update(id, dto);
+        courseService.update(id, dto, category, status);
         return ResponseEntity.noContent().build();
     }
 

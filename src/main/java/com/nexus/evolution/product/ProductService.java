@@ -31,11 +31,11 @@ public class ProductService {
     }
 
     @Transactional
-    public Long create(CreateProductRequest dto) {
+    public Long create(CreateProductRequest dto, ProductType type) {
         Product product = new Product();
         product.setName(dto.name());
         product.setDescription(dto.description());
-        product.setType(dto.type());
+        product.setType(type);
         product.setActive(true);
 
         if (dto.courseId() != null) {
@@ -56,7 +56,7 @@ public class ProductService {
     }
     
     @Transactional
-    public void update(Long id, UpdateProductRequest dto) {
+    public void update(Long id, UpdateProductRequest dto, ProductType type) {
         Product product = productRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Produto não encontrado"));
 
@@ -67,6 +67,8 @@ public class ProductService {
         if (dto.description() != null) {
             product.setDescription(dto.description());
         }
+        
+        product.setType(type);
 
         if (dto.active() != null) {
             product.setActive(dto.active());

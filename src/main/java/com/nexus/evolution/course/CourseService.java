@@ -43,12 +43,12 @@ public class CourseService {
     }
 	
 	@Transactional // tudo da certo ou NADA é gravado
-    public Long createCourse(CreateCourseRequest dto) {
+    public Long createCourse(CreateCourseRequest dto, CourseCategory category) {
     	Course course = new Course();
     	course.setTitle(dto.title());
     	course.setDescription(dto.description());
     	course.setPrice(dto.price());
-    	course.setCategory(dto.category());
+    	course.setCategory(category);
     	course.setStatus(CourseStatus.DRAFT);
     	return courseRepository.save(course).getId();
     }
@@ -112,17 +112,15 @@ public class CourseService {
 	}
 	
 	@Transactional
-	public void update(Long id, UpdateCourseRequest dto) {
+	public void update(Long id, UpdateCourseRequest dto, CourseCategory category, CourseStatus status) {
 	    Course course = courseRepository.findById(id)
 	        .orElseThrow();
 
 	    course.setTitle(dto.title());
 	    course.setDescription(dto.description());
 	    course.setPrice(dto.price());
-
-	    if (dto.status() != null) {
-	        course.setStatus(dto.status());
-	    }
+	    course.setCategory(category);
+	    course.setStatus(status);
 	}
 	
 	@Transactional
