@@ -20,23 +20,25 @@ public class PricingPlanService {
     }
 	
 	@Transactional
-	public Long create(CreatePricingPlanRequest dto, Recurrence recurrence) {
+	public Long create(CreatePricingPlanRequest dto, Recurrence recurrence, BillingIntervalUnit billingIntervalUnit) {
 		PricingPlan plan = new PricingPlan();
+		plan.setName(dto.name());
+		plan.setDescription(dto.description());
 		plan.setPrice(dto.price());
 		plan.setInstallments(dto.installments());
 		plan.setRecurrence(recurrence);
 		plan.setCurrency(dto.currency());
+		plan.setBillingIntervalUnit(billingIntervalUnit);
+		plan.setTrialDays(dto.trialDays());
 		return pricingRepository.save(plan).getId();
 	}
 	
 	@Transactional
-	public Long update(Long id, UpdatePricingPlanRequest dto, Recurrence recurrence) {
+	public Long update(Long id, UpdatePricingPlanRequest dto) {
 		PricingPlan plan = pricingRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("PricingPlan não encontrado"));
-		if (dto.price() != null) plan.setPrice(dto.price());
-		if (dto.installments() != null) plan.setInstallments(dto.installments());
-		plan.setRecurrence(recurrence);
-		if (dto.currency() != null) plan.setCurrency(dto.currency());
+		if (dto.name() != null) plan.setName(dto.name());
+		if (dto.description() != null) plan.setDescription(dto.description());
 		if (dto.active() != null) plan.setActive(dto.active());
 		
 		return pricingRepository.save(plan).getId();
@@ -58,11 +60,18 @@ public class PricingPlanService {
 	private PricingPlanResponse mapToResponse(PricingPlan plan) {
 		return new PricingPlanResponse(
 				plan.getId(),
+				plan.getName(),
+				plan.getDescription(),
 	            plan.getPrice(),
 	            plan.getInstallments(),
 	            plan.getRecurrence(),
 	            plan.getCurrency(),
-	            plan.getActive()
+	            plan.getBillingInterval(),
+				plan.getBillingIntervalUnit(),
+				plan.getTrialDays(),
+	            plan.getActive(),
+	            plan.getCreatedAt(),
+	            plan.getUpdatedAt()
 	        );
 	}
 }

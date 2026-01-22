@@ -1,5 +1,6 @@
 package com.nexus.evolution.offer;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -36,13 +37,15 @@ public class OfferService {
             .orElseThrow(() -> new RuntimeException("PricingPlan não encontrado")));
         offer.setBonusText(dto.bonusText());
         offer.setGuaranteeText(dto.guaranteeText());
-        offer.setActive(true);
+        offer.setStatus(OfferStatus.DRAFT);
+        if (dto.startsAt() == null) offer.setStartsAt(LocalDateTime.now()); else offer.setStartsAt(dto.startsAt());
+        offer.setEndsAt(dto.endsAt());
 
         return offerRepository.save(offer).getId();
     }
 
     @Transactional
-    public void update(Long id, UpdateOfferRequest dto) {
+    public void update(Long id, UpdateOfferRequest dto, OfferStatus status) {
         Offer offer = offerRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Offer não encontrada"));
 
@@ -52,8 +55,10 @@ public class OfferService {
                 .orElseThrow(() -> new RuntimeException("PricingPlan não encontrado")));
         if (dto.bonusText() != null) offer.setBonusText(dto.bonusText());
         if (dto.guaranteeText() != null) offer.setGuaranteeText(dto.guaranteeText());
-        if (dto.active() != null) offer.setActive(dto.active());
-
+        offer.setStatus(status);
+        if (dto.startsAt() != null) offer.setStartsAt(dto.startsAt());
+        if (dto.endsAt() != null) offer.setEndsAt(dto.endsAt());
+        
         offerRepository.save(offer);
     }
 
@@ -78,7 +83,9 @@ public class OfferService {
                 offer.getPricingPlan().getId(),
                 offer.getBonusText(),
                 offer.getGuaranteeText(),
-                offer.getActive()
+                offer.getStatus(),
+                offer.getStartsAt(),
+                offer.getEndsAt()
             );
     }
 }

@@ -1,8 +1,15 @@
 package com.nexus.evolution.order;
 
 public enum OrderStatus {
-    PENDING,    // criado, aguardando pagamento
-    PAID,       // pagamento confirmado
-    CANCELED,   // cancelado (manual ou timeout)
-    REFUNDED    // estornado
+    CREATED,            // pedido criado, checkout iniciado
+    AWAITING_PAYMENT,   // aguardando pagamento (boleto/pix/cartão)
+    
+    PAID,               // pagamento confirmado
+    
+    FAILED,             // tentativa de pagamento falhou
+    CANCELED,           // cancelado pelo usuário ou sistema
+    
+    REFUND_REQUESTED,   // estorno solicitado
+    REFUNDED            // estorno concluído
 }
+

@@ -6,9 +6,7 @@ public record OrderResponse(
 	    Long id,
 	    OrderStatus status,
 	    Long userId,
-	    Long productId,
 	    Long offerId,
-	    Long pricingPlanId,
 	    String gatewayReferenceId
 	) {}
 

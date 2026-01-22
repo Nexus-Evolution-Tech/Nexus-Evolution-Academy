@@ -1,6 +1,6 @@
 package com.nexus.evolution.order;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -35,12 +35,12 @@ public class OrderService {
         Order order = new Order();
         order.setUser(userRepository.findById(dto.userId()).orElseThrow());
         order.setOffer(offer);
-        order.setProduct(offer.getProduct());
-        order.setPricingPlan(offer.getPricingPlan());
-        order.setStatus(OrderStatus.PENDING);
-        order.setCreatedAt(LocalDateTime.now());
+        order.setStatus(OrderStatus.CREATED);
+        order.setCreatedAt(Instant.now());
 
-        return orderRepository.save(order).getId();
+        orderRepository.save(order);
+
+        return order.getId();
     }
 
     @Transactional(readOnly = true)
@@ -62,6 +62,12 @@ public class OrderService {
         order.setStatus(OrderStatus.PAID);
         order.setGatewayReferenceId(gatewayReferenceId);
     }
+    
+    @Transactional
+    public void markAsFailed(Long orderId, String gatewayReferenceId) {
+        Order order = orderRepository.findById(orderId).orElseThrow();
+        order.setStatus(OrderStatus.FAILED);
+    }
 
     @Transactional
     public void cancel(Long orderId) {
@@ -69,14 +75,25 @@ public class OrderService {
         order.setStatus(OrderStatus.CANCELED);
     }
     
+    @Transactional
+    public void requestRefund(Long orderId) {
+        Order order = orderRepository.findById(orderId).orElseThrow();
+        order.setStatus(OrderStatus.REFUND_REQUESTED);
+    }
+    
+    @Transactional
+    public void confirmRefund(Long orderId) {
+        Order order = orderRepository.findById(orderId).orElseThrow();
+        order.setStatus(OrderStatus.REFUNDED);
+    }
+    
+    
     private OrderResponse mapToResponse(Order order) {
     	return new OrderResponse(
                 order.getId(),
                 order.getStatus(),
                 order.getUser().getId(),
-                order.getProduct().getId(),
                 order.getOffer().getId(),
-                order.getPricingPlan().getId(),
                 order.getGatewayReferenceId()
             );
     }

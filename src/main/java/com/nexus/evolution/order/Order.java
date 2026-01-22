@@ -1,5 +1,6 @@
 package com.nexus.evolution.order;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 import com.nexus.evolution.offer.Offer;
@@ -25,18 +26,12 @@ public class Order {
     private User user;
 
     @ManyToOne(optional = false)
-    private Product product;
-
-    @ManyToOne(optional = false)
     private Offer offer;
-
-    @ManyToOne(optional = false)
-    private PricingPlan pricingPlan;
 
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
     private String gatewayReferenceId; // id do pagamento no gateway
 
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 }

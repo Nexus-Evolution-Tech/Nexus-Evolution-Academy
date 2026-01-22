@@ -37,4 +37,40 @@ public class OrderController {
     public ResponseEntity<List<OrderResponse>> getAll(){
     	return ResponseEntity.ok(service.findAll());
     }
+    
+    @PatchMapping("/{id}/paid")
+    public ResponseEntity<Void> markAsPaid(
+            @PathVariable Long id,
+            @RequestParam String gatewayReferenceId
+    ) {
+        service.markAsPaid(id, gatewayReferenceId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/failed")
+    public ResponseEntity<Void> markAsFailed(
+            @PathVariable Long id,
+            @RequestParam String gatewayReferenceId
+    ) {
+        service.markAsFailed(id, gatewayReferenceId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/cancel")
+    public ResponseEntity<Void> cancel(@PathVariable Long id) {
+        service.cancel(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/refund/request")
+    public ResponseEntity<Void> requestRefund(@PathVariable Long id) {
+        service.requestRefund(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/refund/confirm")
+    public ResponseEntity<Void> confirmRefund(@PathVariable Long id) {
+        service.confirmRefund(id);
+        return ResponseEntity.noContent().build();
+    }
 }

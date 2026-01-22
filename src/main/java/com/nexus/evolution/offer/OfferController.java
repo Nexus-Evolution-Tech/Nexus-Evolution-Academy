@@ -6,10 +6,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.nexus.evolution.course.CourseCategory;
 import com.nexus.evolution.offer.dto.CreateOfferRequest;
 import com.nexus.evolution.offer.dto.OfferResponse;
 import com.nexus.evolution.offer.dto.UpdateOfferRequest;
 
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
@@ -29,9 +32,14 @@ public class OfferController {
         return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Void> update(@PathVariable Long id, @RequestBody UpdateOfferRequest dto) {
-        offerService.update(id, dto);
+    @PutMapping("/{id}/status/{status}")
+    public ResponseEntity<Void> update(
+    	@PathVariable Long id,
+    	@Parameter(description = "Status da Oferta", schema = @Schema(implementation = OfferStatus.class))
+        @PathVariable("status") OfferStatus status,
+    	@RequestBody UpdateOfferRequest dto
+    ) {
+        offerService.update(id, dto, status);
         return ResponseEntity.noContent().build();
     }
 

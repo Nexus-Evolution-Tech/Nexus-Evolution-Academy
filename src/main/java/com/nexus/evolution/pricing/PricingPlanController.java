@@ -33,24 +33,24 @@ public class PricingPlanController {
         this.pricingService = pricingService;
     }
 
-    @PostMapping("/recurrence/{recurrence}")
+    @PostMapping("/recurrence/{recurrence}/billingIntervalUnit/{billingIntervalUnit}")
     public ResponseEntity<Long> create(
 		@Parameter(description = "Recorrência do pagamento", schema = @Schema(implementation = Recurrence.class))
         @PathVariable("recurrence") Recurrence recurrence,
+        @Parameter(description = "Intervalo de Cobrança", schema = @Schema(implementation = BillingIntervalUnit.class))
+        @PathVariable("billingIntervalUnit") BillingIntervalUnit billingIntervalUnit,
     	@RequestBody CreatePricingPlanRequest dto
     ) {
-        Long id = pricingService.create(dto, recurrence);
+        Long id = pricingService.create(dto, recurrence, billingIntervalUnit);
         return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
 
-    @PatchMapping("/{id}/recurrence/{recurrence}")
+    @PatchMapping("/{id}")
     public ResponseEntity<Long> update(
     	@PathVariable Long id,
-    	@Parameter(description = "Recorrência do pagamento", schema = @Schema(implementation = Recurrence.class))
-        @PathVariable("recurrence") Recurrence recurrence,
     	@RequestBody UpdatePricingPlanRequest dto
     ) {
-        pricingService.update(id, dto, recurrence);
+        pricingService.update(id, dto);
         return ResponseEntity.noContent().build();
     }
 

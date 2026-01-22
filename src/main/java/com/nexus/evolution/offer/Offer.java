@@ -1,6 +1,9 @@
 package com.nexus.evolution.offer;
 
 import com.nexus.evolution.product.Product;
+
+import java.time.LocalDateTime;
+
 import com.nexus.evolution.pricing.PricingPlan;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -15,19 +18,23 @@ public class Offer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String name; // Ex: "Oferta Black", "Oferta Principal"
+    private String name;
 
-    @ManyToOne(optional = false) // um produto tem muitas ofertas
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Product product;
 
-    @ManyToOne(optional = false) // um plano de preço tem muitas ofertas
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private PricingPlan pricingPlan;
 
     @Lob
-    private String bonusText; // Bônus incluídos (JSON ou texto)
+    private String bonusText;
 
     @Lob
-    private String guaranteeText; // Garantia oferecida (ex: 30 dias, 200% do dinheiro)
+    private String guaranteeText;
 
-    private Boolean active = true;
+    @Enumerated(EnumType.STRING)
+    private OfferStatus status;
+
+    private LocalDateTime startsAt;
+    private LocalDateTime endsAt;
 }

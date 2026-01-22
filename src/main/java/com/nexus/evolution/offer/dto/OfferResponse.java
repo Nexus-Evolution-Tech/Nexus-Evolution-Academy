@@ -1,5 +1,9 @@
 package com.nexus.evolution.offer.dto;
 
+import java.time.LocalDateTime;
+
+import com.nexus.evolution.offer.OfferStatus;
+
 public record OfferResponse(
 	    Long id,
 	    String name,
@@ -7,5 +11,7 @@ public record OfferResponse(
 	    Long pricingPlanId,
 	    String bonusText,
 	    String guaranteeText,
-	    Boolean active
+	    OfferStatus status,
+	    LocalDateTime startsAt,
+	    LocalDateTime endsAt
 	) {}
