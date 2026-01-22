@@ -38,10 +38,10 @@ public class PaymentController {
             @PathVariable("status") PaymentStatus status,
             @RequestParam String gatewayReferenceId
     ) {
-        if ("PAID".equalsIgnoreCase(status)) {
-            service.markAsPaid(paymentId, gatewayReferenceId);
-        } else if ("FAILED".equalsIgnoreCase(status)) {
-            service.markAsFailed(paymentId);
-        }
+    	if (status == PaymentStatus.PAID) {
+    	    service.markAsPaid(paymentId, gatewayReferenceId);
+    	} else if (status == PaymentStatus.FAILED) {
+    	    service.markAsFailed(paymentId);
+    	}
     }
 }
