@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.nexus.evolution.product.Product;
+import com.nexus.evolution.shared.exception.ResourceNotFoundException;
 import com.nexus.evolution.user.dto.CreateUserRequest;
 import com.nexus.evolution.user.dto.UpdateUserRequest;
 import com.nexus.evolution.user.dto.UserResponse;
@@ -24,7 +25,7 @@ public class UserService {
     @Transactional
     public Long create(CreateUserRequest dto, Role role) {
         User user = new User();
-        user.setNome(dto.nome());
+        user.setName(dto.name());
         user.setEmail(dto.email());
         user.setPassword(dto.password());
         user.setRole(role);
@@ -40,7 +41,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserResponse findById(Long id) {
     	User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário", id));
 
         return mapToResponse(user);
     }
@@ -49,16 +50,16 @@ public class UserService {
     public void update(Long id, UpdateUserRequest dto, Role role) {
         // No Spring Data JPA, o .save() atualiza se o ID já existir no banco
     	User user = userRepository.findById(id)
-    			.orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+    			.orElseThrow(() -> new ResourceNotFoundException("Usuário", id));
     	
-    	user.setNome(dto.nome());
+    	user.setName(dto.name());
     	user.setEmail(dto.email());
     	user.setRole(role);
     }
     
     public void deleteById(Long id) {
         if (!userRepository.existsById(id)) {
-            throw new RuntimeException("Usuário não encontrado");
+            throw new ResourceNotFoundException("Usuário", id);
         }
         userRepository.deleteById(id);
     }
@@ -66,7 +67,7 @@ public class UserService {
     private UserResponse mapToResponse(User user) {
     	return new UserResponse(
     			user.getId(),
-    			user.getNome(),
+    			user.getName(),
     			user.getEmail(),
     			user.getRole()
     		);

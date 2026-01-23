@@ -11,8 +11,6 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.nexus.evolution.pricing.PricingPlan;
-import com.nexus.evolution.pricing.dto.PricingPlanResponse;
 import com.nexus.evolution.product.ProductRepository;
 import com.nexus.evolution.salespage.aggregate.SalesSection;
 import com.nexus.evolution.salespage.aggregate.SalesSectionRepository;
@@ -24,6 +22,7 @@ import com.nexus.evolution.salespage.dto.SalesPageResponse;
 import com.nexus.evolution.salespage.dto.SalesSectionResponse;
 import com.nexus.evolution.salespage.dto.UpdateSalesSectionRequest;
 import com.nexus.evolution.shared.exception.BusinessException;
+import com.nexus.evolution.shared.exception.ResourceNotFoundException;
 
 import jakarta.persistence.EntityManager;
 
@@ -32,7 +31,6 @@ public class SalesPageService {
 
     private final SalesPageRepository salesPageRepository;
     private final ProductRepository productRepository;
-    private final SalesSectionRepository salesSectionRepository;
     private final EntityManager em;
     
     public SalesPageService(SalesPageRepository salesPageRepository,
@@ -41,7 +39,6 @@ public class SalesPageService {
                             EntityManager em) {
         this.salesPageRepository = salesPageRepository;
         this.productRepository = productRepository;
-        this.salesSectionRepository = salesSectionRepository;
         this.em = em;
     }
     
@@ -52,8 +49,7 @@ public class SalesPageService {
     
     @Transactional(readOnly = true)
 	public SalesPageResponse findById(Long id) {
-		SalesPage page = salesPageRepository.findById(id)
-				.orElseThrow(() -> new BusinessException("Página de Vendas não encontrada"));
+		SalesPage page = findSalesPage(id);
 		
 		List<SalesSectionResponse> sections = page.getSections().stream()
 	            .sorted(Comparator.comparing(SalesSection::getPosition))
@@ -88,8 +84,7 @@ public class SalesPageService {
     
     @Transactional
     public void publish(Long id) {
-        SalesPage page = salesPageRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("SalesPage não encontrada"));
+        SalesPage page = findSalesPage(id);
 
         if (page.getStatus() != SalesPageStatus.DRAFT) {
             throw new BusinessException("Apenas páginas em rascunho podem ser publicadas");
@@ -101,8 +96,7 @@ public class SalesPageService {
     
     @Transactional
     public void archive(Long id) {
-        SalesPage page = salesPageRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("SalesPage não encontrada"));
+        SalesPage page = findSalesPage(id);
 
         if (page.getStatus() != SalesPageStatus.ACTIVE) {
             throw new BusinessException("Apenas páginas ativas podem ser arquivadas");
@@ -158,8 +152,7 @@ public class SalesPageService {
     
     @Transactional
     public void addSection(Long salesPageId, CreateSalesSectionRequest dto, SalesSectionType type) {
-        SalesPage page = salesPageRepository.findById(salesPageId)
-                .orElseThrow(() -> new BusinessException("SalesPage não encontrada"));
+        SalesPage page = findSalesPage(salesPageId);
 
         if (page.getStatus() == SalesPageStatus.ARCHIVED) {
             throw new BusinessException("Não é possível alterar uma página arquivada");
@@ -176,8 +169,7 @@ public class SalesPageService {
 
     @Transactional
     public void updateSection(Long salesPageId, Long sectionId, UpdateSalesSectionRequest dto) {
-        SalesPage page = salesPageRepository.findById(salesPageId)
-                .orElseThrow(() -> new BusinessException("SalesPage não encontrada"));
+        SalesPage page = findSalesPage(salesPageId);
 
         if (page.isArchived() || page.isPublished()) {
             throw new BusinessException("Não é possível editar seções de páginas publicadas ou arquivadas");
@@ -186,7 +178,7 @@ public class SalesPageService {
         SalesSection section = page.getSections().stream()
                 .filter(s -> s.getId().equals(sectionId))
                 .findFirst()
-                .orElseThrow(() -> new BusinessException("Seção não encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Seção", sectionId));
 
         if (dto.content() != null) section.setContent(dto.content());
         if (dto.position() != null) {
@@ -210,8 +202,7 @@ public class SalesPageService {
     
     @Transactional
     public void deleteSection(Long salesPageId, Long sectionId) {
-        SalesPage page = salesPageRepository.findById(salesPageId)
-                .orElseThrow(() -> new BusinessException("SalesPage não encontrada"));
+        SalesPage page = findSalesPage(salesPageId);
 
         if (page.isArchived() || page.isPublished()) {
             throw new BusinessException("Não é possível remover seções de páginas publicadas ou arquivadas");
@@ -220,7 +211,7 @@ public class SalesPageService {
         SalesSection section = page.getSections().stream()
                 .filter(s -> s.getId().equals(sectionId))
                 .findFirst()
-                .orElseThrow(() -> new BusinessException("Seção não encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Seção", sectionId));
 
         page.getSections().remove(section);
 
@@ -250,8 +241,7 @@ public class SalesPageService {
     
     @Transactional
     public void reorderSections(Long salesPageId, ReorderSalesSectionsRequest dto) {
-    	SalesPage page = salesPageRepository.findById(salesPageId)
-                .orElseThrow(() -> new BusinessException("SalesPage não encontrada"));
+    	SalesPage page = findSalesPage(salesPageId);
 
         Map<Long, SalesSection> map = page.getSections().stream()
             .collect(Collectors.toMap(SalesSection::getId, Function.identity()));
@@ -277,6 +267,11 @@ public class SalesPageService {
         	orderedSections.get(i).setPosition(i + 1);
         }
         em.flush();
+    }
+    
+    private SalesPage findSalesPage(Long id){
+    	return salesPageRepository.findById(id)
+    			.orElseThrow(() -> new ResourceNotFoundException("Página de Vendas", id));
     }
 }
 

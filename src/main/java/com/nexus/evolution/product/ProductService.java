@@ -7,9 +7,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.nexus.evolution.course.Course;
 import com.nexus.evolution.course.CourseRepository;
+import com.nexus.evolution.pricing.PricingPlan;
 import com.nexus.evolution.product.dto.CreateProductRequest;
 import com.nexus.evolution.product.dto.ProductResponse;
 import com.nexus.evolution.product.dto.UpdateProductRequest;
+import com.nexus.evolution.shared.exception.ResourceNotFoundException;
 
 @Service
 public class ProductService {
@@ -49,16 +51,14 @@ public class ProductService {
     
     @Transactional(readOnly = true)
     public ProductResponse findById(Long id) {
-        Product product = productRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Produto não encontrado"));
+        Product product = findProduct(id);
 
         return mapToResponse(product);
     }
     
     @Transactional
     public void update(Long id, UpdateProductRequest dto, ProductType type) {
-        Product product = productRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Produto não encontrado"));
+        Product product = findProduct(id);
 
         if (dto.name() != null) {
             product.setName(dto.name());
@@ -84,6 +84,11 @@ public class ProductService {
             product.getActive(),
             product.getCourse() != null ? product.getCourse().getId() : null
         );
+    }
+    
+    private Product findProduct(Long id){
+    	return productRepository.findById(id)
+    			.orElseThrow(() -> new ResourceNotFoundException("Produto", id));
     }
 }
 

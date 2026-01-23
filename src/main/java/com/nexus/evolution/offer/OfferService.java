@@ -6,10 +6,13 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.nexus.evolution.product.Product;
 import com.nexus.evolution.product.ProductRepository;
+import com.nexus.evolution.shared.exception.ResourceNotFoundException;
 import com.nexus.evolution.offer.dto.CreateOfferRequest;
 import com.nexus.evolution.offer.dto.OfferResponse;
 import com.nexus.evolution.offer.dto.UpdateOfferRequest;
+import com.nexus.evolution.pricing.PricingPlan;
 import com.nexus.evolution.pricing.PricingPlanRepository;
 
 @Service
@@ -31,10 +34,8 @@ public class OfferService {
     public Long create(CreateOfferRequest dto) {
         Offer offer = new Offer();
         offer.setName(dto.name());
-        offer.setProduct(productRepository.findById(dto.productId())
-            .orElseThrow(() -> new RuntimeException("Produto não encontrado")));
-        offer.setPricingPlan(pricingPlanRepository.findById(dto.pricingPlanId())
-            .orElseThrow(() -> new RuntimeException("PricingPlan não encontrado")));
+        offer.setProduct(findProduct(dto.productId()));
+        offer.setPricingPlan(findPricinPlan(dto.pricingPlanId()));
         offer.setBonusText(dto.bonusText());
         offer.setGuaranteeText(dto.guaranteeText());
         offer.setStatus(OfferStatus.DRAFT);
@@ -46,13 +47,11 @@ public class OfferService {
 
     @Transactional
     public void update(Long id, UpdateOfferRequest dto, OfferStatus status) {
-        Offer offer = offerRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Offer não encontrada"));
+        Offer offer = findOffer(id);
 
         if (dto.name() != null) offer.setName(dto.name());
         if (dto.pricingPlanId() != null)
-            offer.setPricingPlan(pricingPlanRepository.findById(dto.pricingPlanId())
-                .orElseThrow(() -> new RuntimeException("PricingPlan não encontrado")));
+            offer.setPricingPlan(findPricinPlan(dto.pricingPlanId()));
         if (dto.bonusText() != null) offer.setBonusText(dto.bonusText());
         if (dto.guaranteeText() != null) offer.setGuaranteeText(dto.guaranteeText());
         offer.setStatus(status);
@@ -64,8 +63,7 @@ public class OfferService {
 
     @Transactional(readOnly = true)
     public OfferResponse findById(Long id) {
-        Offer offer = offerRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Offer não encontrada"));
+        Offer offer = findOffer(id);
 
         return mapToResponse(offer);
     }
@@ -87,5 +85,20 @@ public class OfferService {
                 offer.getStartsAt(),
                 offer.getEndsAt()
             );
+    }
+    
+    private Offer findOffer(Long id) {
+    	return offerRepository.findById(id)
+        	.orElseThrow(() -> new ResourceNotFoundException("Oferta", id));
+    }
+    
+    private PricingPlan findPricinPlan(Long id){
+    	return pricingPlanRepository.findById(id)
+    		.orElseThrow(() -> new ResourceNotFoundException("Plano de Preço", id));
+    }
+    
+    private Product findProduct(Long id) {
+    	return productRepository.findById(id)
+    		.orElseThrow(() -> new ResourceNotFoundException("Produto", id));
     }
 }

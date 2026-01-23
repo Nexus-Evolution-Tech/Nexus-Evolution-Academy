@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.nexus.evolution.pricing.dto.CreatePricingPlanRequest;
 import com.nexus.evolution.pricing.dto.PricingPlanResponse;
 import com.nexus.evolution.pricing.dto.UpdatePricingPlanRequest;
+import com.nexus.evolution.shared.exception.ResourceNotFoundException;
 
 import lombok.AllArgsConstructor;
 
@@ -35,8 +36,7 @@ public class PricingPlanService {
 	
 	@Transactional
 	public Long update(Long id, UpdatePricingPlanRequest dto) {
-		PricingPlan plan = pricingRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("PricingPlan não encontrado"));
+		PricingPlan plan = findPricinPlan(id);
 		if (dto.name() != null) plan.setName(dto.name());
 		if (dto.description() != null) plan.setDescription(dto.description());
 		if (dto.active() != null) plan.setActive(dto.active());
@@ -46,8 +46,7 @@ public class PricingPlanService {
 	
 	@Transactional(readOnly = true)
 	public PricingPlanResponse findById(Long id) {
-		PricingPlan plan = pricingRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("PricingPlan não encontrado"));
+		PricingPlan plan = findPricinPlan(id);
 		
 		return mapToResponse(plan);
 	}
@@ -74,4 +73,9 @@ public class PricingPlanService {
 	            plan.getUpdatedAt()
 	        );
 	}
+	
+	private PricingPlan findPricinPlan(Long id){
+    	return pricingRepository.findById(id)
+    			.orElseThrow(() -> new ResourceNotFoundException("Plano de Preço", id));
+    }
 }

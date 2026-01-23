@@ -1,20 +1,18 @@
 package com.nexus.evolution.enrollment;
 
-import com.nexus.evolution.course.Course;
-import com.nexus.evolution.course.CourseRepository;
-import com.nexus.evolution.course.dto.CourseResponse;
-import com.nexus.evolution.course.dto.CourseSummaryResponse;
-import com.nexus.evolution.enrollment.dto.CreateEnrollmentRequest;
-import com.nexus.evolution.enrollment.dto.EnrollmentResponse;
-import com.nexus.evolution.enrollment.dto.UpdateEnrollmentStatusRequest;
-import com.nexus.evolution.user.UserRepository;
-
-import jakarta.persistence.EntityNotFoundException;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import com.nexus.evolution.course.Course;
+import com.nexus.evolution.course.CourseRepository;
+import com.nexus.evolution.course.dto.CourseSummaryResponse;
+import com.nexus.evolution.enrollment.dto.CreateEnrollmentRequest;
+import com.nexus.evolution.enrollment.dto.EnrollmentResponse;
+import com.nexus.evolution.enrollment.dto.UpdateEnrollmentStatusRequest;
+import com.nexus.evolution.shared.exception.ResourceNotFoundException;
+import com.nexus.evolution.user.UserRepository;
 
 @Service
 public class EnrollmentService {
@@ -40,8 +38,7 @@ public class EnrollmentService {
     
     @Transactional(readOnly = true)
     public EnrollmentResponse findById(Long id){
-    	Enrollment enrollment = enrollmentRepository.findById(id)
-    			.orElseThrow(() -> new RuntimeException("Enrollment not found"));
+    	Enrollment enrollment = findEnrollment(id);
     	return mapToResponse(enrollment);
     }
     
@@ -70,8 +67,7 @@ public class EnrollmentService {
     
     @Transactional
     public void updateStatus(UpdateEnrollmentStatusRequest dto) {
-        Enrollment enrollment = enrollmentRepository.findById(dto.enrollmentId())
-            .orElseThrow(() -> new EntityNotFoundException("Enrollment not found"));
+        Enrollment enrollment = findEnrollment(dto.enrollmentId());
 
         enrollment.setStatus(dto.status());
     }
@@ -84,5 +80,10 @@ public class EnrollmentService {
                 enrollment.getStatus(),
                 enrollment.getEnrolledAt()
             );
+    }
+    
+    private Enrollment findEnrollment(Long id) {
+    	return enrollmentRepository.findById(id)
+        	.orElseThrow(() -> new ResourceNotFoundException("Matrícula", id));
     }
 }

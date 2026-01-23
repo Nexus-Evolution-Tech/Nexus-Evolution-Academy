@@ -1,21 +1,18 @@
 package com.nexus.evolution.course;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.PathVariable;
 
+import com.nexus.evolution.course.aggregate.CourseModule;
 import com.nexus.evolution.course.aggregate.ModuleLesson;
 import com.nexus.evolution.course.aggregate.ModuleLessonRepository;
-import com.nexus.evolution.course.aggregate.CourseModule;
 import com.nexus.evolution.course.dto.CourseResponse;
 import com.nexus.evolution.course.dto.CourseSummaryResponse;
 import com.nexus.evolution.course.dto.CreateCourseRequest;
@@ -27,18 +24,18 @@ import com.nexus.evolution.course.dto.ReorderRequest;
 import com.nexus.evolution.course.dto.UpdateCourseRequest;
 import com.nexus.evolution.course.dto.UpdateLessonRequest;
 import com.nexus.evolution.course.dto.UpdateModuleRequest;
+import com.nexus.evolution.shared.exception.BusinessException;
+import com.nexus.evolution.shared.exception.ResourceNotFoundException;
 
 import jakarta.persistence.EntityManager;
 
 @Service
 public class CourseService {
 	private final CourseRepository courseRepository;
-	private final ModuleLessonRepository lessonRepository;
 	private final EntityManager em;
 	
-	public CourseService(CourseRepository courseRepository, ModuleLessonRepository lessonRepository, EntityManager em) {
+	public CourseService(CourseRepository courseRepository, EntityManager em) {
         this.courseRepository = courseRepository;
-        this.lessonRepository = lessonRepository;
         this.em = em;
     }
 	
@@ -105,16 +102,14 @@ public class CourseService {
 	
 	@Transactional(readOnly = true)
 	public CourseResponse findById(Long id) {
-	    Course course = courseRepository.findById(id)
-	        .orElseThrow();
-
+	    Course course = findCourse(id);
+	    
 	    return mapToResponse(course);
 	}
 	
 	@Transactional
 	public void update(Long id, UpdateCourseRequest dto, CourseCategory category, CourseStatus status) {
-	    Course course = courseRepository.findById(id)
-	        .orElseThrow();
+	    Course course = findCourse(id);
 
 	    course.setTitle(dto.title());
 	    course.setDescription(dto.description());
@@ -125,8 +120,7 @@ public class CourseService {
 	
 	@Transactional
 	public void delete(Long id) {
-	    Course course = courseRepository.findById(id)
-	        .orElseThrow();
+	    Course course = findCourse(id);
 
 	    courseRepository.delete(course);
 	}
@@ -139,7 +133,7 @@ public class CourseService {
         CourseModule module = course.getModules().stream()
                 .filter(m -> m.getId().equals(moduleId))
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("Módulo não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Módulo", moduleId));
 
         if (dto.title() != null) module.setTitle(dto.title());
 
@@ -169,7 +163,7 @@ public class CourseService {
         CourseModule toRemove = course.getModules().stream()
                 .filter(m -> m.getId().equals(moduleId))
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("Módulo não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Módulo", moduleId));
 
         // remove do agregado (orphanRemoval/cascade fará o delete)
         course.getModules().remove(toRemove);
@@ -208,7 +202,7 @@ public class CourseService {
         List<CourseModule> ordered = new ArrayList<>();
         for (Long id : dto.orderedIds()) {
             CourseModule m = map.get(id);
-            if (m == null) throw new RuntimeException("Módulo " + id + " não pertence ao curso");
+            if (m == null) throw new BusinessException("Módulo " + id + " não pertence ao curso");
             ordered.add(m);
         }
         for (CourseModule m : course.getModules()) {
@@ -235,12 +229,12 @@ public class CourseService {
         CourseModule module = course.getModules().stream()
                 .filter(m -> m.getId().equals(moduleId))
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("Módulo não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Módulo", moduleId));
 
         ModuleLesson lesson = module.getLessons().stream()
                 .filter(l -> l.getId().equals(lessonId))
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("Lesson não encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Aula", lessonId));
 
         if (dto.title() != null) lesson.setTitle(dto.title());
         if (dto.videoUrl() != null) lesson.setVideoUrl(dto.videoUrl());
@@ -270,12 +264,12 @@ public class CourseService {
         CourseModule module = course.getModules().stream()
                 .filter(m -> m.getId().equals(moduleId))
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("Módulo não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Módulo", moduleId));
 
         ModuleLesson toRemove = module.getLessons().stream()
                 .filter(l -> l.getId().equals(lessonId))
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("Lesson não encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Aula", lessonId));
 
         // remove do agregado (orphanRemoval vai deletar)
         module.getLessons().remove(toRemove);
@@ -309,7 +303,7 @@ public class CourseService {
         CourseModule module = course.getModules().stream()
                 .filter(m -> m.getId().equals(moduleId))
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("Módulo não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Módulo", moduleId));
 
         // map id -> lesson e validação
         var map = module.getLessons().stream()
@@ -319,7 +313,7 @@ public class CourseService {
         List<ModuleLesson> ordered = new ArrayList<>();
         for (Long id : dto.orderedIds()) {
             ModuleLesson l = map.get(id);
-            if (l == null) throw new RuntimeException("Lesson " + id + " não pertence ao módulo");
+            if (l == null) throw new BusinessException("Lesson " + id + " não pertence ao módulo");
             ordered.add(l);
         }
         for (ModuleLesson l : module.getLessons()) {
@@ -344,7 +338,7 @@ public class CourseService {
 	
 	private Course findCourse(Long courseId) {
         return courseRepository.findById(courseId)
-            .orElseThrow(() -> new RuntimeException("Curso não encontrado"));
+            .orElseThrow(() -> new ResourceNotFoundException("Curso", courseId));
     }
 	
 	private CourseResponse mapToResponse(Course course) {

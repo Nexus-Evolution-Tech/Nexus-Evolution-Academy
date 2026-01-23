@@ -4,7 +4,7 @@ import com.nexus.evolution.user.Role;
 
 public record UserResponse(
 		Long id,
-		String nome,
+		String name,
 		String email,
 		Role role
 	) {}

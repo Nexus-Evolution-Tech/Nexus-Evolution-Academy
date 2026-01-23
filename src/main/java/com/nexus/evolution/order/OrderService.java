@@ -10,6 +10,7 @@ import com.nexus.evolution.offer.Offer;
 import com.nexus.evolution.offer.OfferRepository;
 import com.nexus.evolution.order.dto.CreateOrderRequest;
 import com.nexus.evolution.order.dto.OrderResponse;
+import com.nexus.evolution.shared.exception.ResourceNotFoundException;
 import com.nexus.evolution.user.UserRepository;
 
 @Service
@@ -29,8 +30,7 @@ public class OrderService {
 
     @Transactional
     public Long create(CreateOrderRequest dto) {
-        Offer offer = offerRepository.findById(dto.offerId())
-            .orElseThrow(() -> new RuntimeException("Offer não encontrada"));
+        Offer offer = findOffer(dto.offerId());
 
         Order order = new Order();
         order.setUser(userRepository.findById(dto.userId()).orElseThrow());
@@ -45,8 +45,7 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public OrderResponse findById(Long id) {
-        Order order = orderRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Order não encontrada"));
+        Order order = findOrder(id);
 
         return mapToResponse(order);
     }
@@ -96,5 +95,15 @@ public class OrderService {
                 order.getOffer().getId(),
                 order.getGatewayReferenceId()
             );
+    }
+    
+    private Offer findOffer(Long id) {
+    	return offerRepository.findById(id)
+        	.orElseThrow(() -> new ResourceNotFoundException("Oferta", id));
+    }
+    
+    private Order findOrder(Long id) {
+    	return orderRepository.findById(id)
+    		.orElseThrow(() -> new ResourceNotFoundException("Pedido", id));
     }
 }

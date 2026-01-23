@@ -9,6 +9,7 @@ import com.nexus.evolution.order.Order;
 import com.nexus.evolution.order.OrderRepository;
 import com.nexus.evolution.order.OrderStatus;
 import com.nexus.evolution.payment.dto.CreatePaymentRequest;
+import com.nexus.evolution.shared.exception.ResourceNotFoundException;
 
 @Service
 public class PaymentService {
@@ -24,8 +25,7 @@ public class PaymentService {
 
     @Transactional
     public Long create(CreatePaymentRequest dto, PaymentMethod method, String rawPayload) {
-        Order order = orderRepository.findById(dto.orderId())
-            .orElseThrow(() -> new RuntimeException("Order não encontrada"));
+        Order order = findOrder(dto.orderId());
 
         Payment payment = new Payment();
         payment.setOrder(order);
@@ -56,5 +56,10 @@ public class PaymentService {
             .orElseThrow();
 
         payment.setStatus(PaymentStatus.FAILED);
+    }
+    
+    private Order findOrder(Long id) {
+    	return orderRepository.findById(id)
+    		.orElseThrow(() -> new ResourceNotFoundException("Pedido", id));
     }
 }
