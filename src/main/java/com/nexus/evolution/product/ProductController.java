@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -39,6 +40,7 @@ public class ProductController {
     }
 
     @PostMapping("/type/{type}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Long> create(
 		@Parameter(description = "Tipo do produto", schema = @Schema(implementation = ProductType.class))
         @PathVariable("type") ProductType type,
@@ -54,6 +56,7 @@ public class ProductController {
     }
     
     @PatchMapping("/{id}/type/{type}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> update(
 	    @PathVariable Long id,
 	    @Parameter(description = "Tipo do produto", schema = @Schema(implementation = ProductType.class))

@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -33,10 +34,11 @@ public class UserController {
     public UserController(UserService userService) {
         this.userService = userService;
     }
-
+    
     @PostMapping("/role/{role}")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Cria um novo usuário")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Long> create(
             @Parameter(description = "Tipo do usuário", schema = @Schema(implementation = Role.class))
             @PathVariable("role") Role role,
@@ -58,10 +60,11 @@ public class UserController {
     public ResponseEntity<UserResponse> getById(@PathVariable Long id) {
         return ResponseEntity.ok(userService.findById(id));
     }
-
+    
     @PatchMapping("/{id}/role/{role}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Atualizar um usuário")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> updateType(
             @PathVariable Long id,
             @Parameter(description = "Novo tipo do usuário", schema = @Schema(implementation = Role.class))
@@ -71,10 +74,11 @@ public class UserController {
         userService.update(id, dtoBody, role);
         return ResponseEntity.noContent().build();
     }
-
+    
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Excluir um usuário")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         userService.deleteById(id);
         return ResponseEntity.noContent().build();

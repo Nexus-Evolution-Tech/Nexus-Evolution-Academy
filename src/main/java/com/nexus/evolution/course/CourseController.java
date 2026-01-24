@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.nexus.evolution.course.dto.CourseResponse;
@@ -32,8 +33,9 @@ public class CourseController {
     public CourseController(CourseService courseService) {
         this.courseService = courseService;
     }
-
+    
     @PostMapping("/category/{category}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Long> create(
     		@Parameter(description = "Categoria do curso", schema = @Schema(implementation = CourseCategory.class))
             @PathVariable("category") CourseCategory category,
@@ -42,8 +44,9 @@ public class CourseController {
         Long id = courseService.createCourse(dto, category);
         return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
-
+    
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'STUDENT')")
     public ResponseEntity<List<CourseSummaryResponse>> list() {
         return ResponseEntity.ok(courseService.findAll());
     }
@@ -52,8 +55,9 @@ public class CourseController {
     public ResponseEntity<CourseResponse> detail(@PathVariable Long id) {
         return ResponseEntity.ok(courseService.findById(id));
     }
-
+    
     @PatchMapping("/{id}/category/{category}/status/{status}") // parcial update: null não é atualizado
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> update(
             @PathVariable Long id,
             @Parameter(description = "Categoria do curso", schema = @Schema(implementation = CourseCategory.class))
@@ -65,8 +69,9 @@ public class CourseController {
         courseService.update(id, dto, category, status);
         return ResponseEntity.noContent().build();
     }
-
+    
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         courseService.delete(id);
         return ResponseEntity.noContent().build();
@@ -74,6 +79,7 @@ public class CourseController {
     
     //Modules
     @PatchMapping("/{courseId}/modules/{moduleId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> updateModule(
             @PathVariable Long courseId,
             @PathVariable Long moduleId,
@@ -81,16 +87,18 @@ public class CourseController {
         courseService.updateModule(courseId, moduleId, dto);
         return ResponseEntity.ok().build();
     }
-
+    
     @DeleteMapping("/{courseId}/modules/{moduleId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteModule(
             @PathVariable Long courseId,
             @PathVariable Long moduleId) {
         courseService.deleteModule(courseId, moduleId);
         return ResponseEntity.noContent().build();
     }
-
+    
     @PostMapping("/{courseId}/modules/reorder")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> reorderModules(
             @PathVariable Long courseId,
             @RequestBody ReorderRequest dto) {
@@ -100,6 +108,7 @@ public class CourseController {
 
     // Lessons
     @PatchMapping("/{courseId}/modules/{moduleId}/lessons/{lessonId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> updateLesson(
             @PathVariable Long courseId,
             @PathVariable Long moduleId,
@@ -108,8 +117,9 @@ public class CourseController {
         courseService.updateLesson(courseId, moduleId, lessonId, dto);
         return ResponseEntity.ok().build();
     }
-
+    
     @DeleteMapping("/{courseId}/modules/{moduleId}/lessons/{lessonId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteLesson(
             @PathVariable Long courseId,
             @PathVariable Long moduleId,
@@ -117,8 +127,9 @@ public class CourseController {
         courseService.deleteLesson(courseId, moduleId, lessonId);
         return ResponseEntity.noContent().build();
     }
-
+    
     @PostMapping("/{courseId}/modules/{moduleId}/lessons/reorder")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> reorderLessons(
             @PathVariable Long courseId,
             @PathVariable Long moduleId,
@@ -126,8 +137,9 @@ public class CourseController {
         courseService.reorderLessons(courseId, moduleId, dto);
         return ResponseEntity.ok().build();
     }
-
+    
     @PostMapping("/{courseId}/modules")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> addModule(
             @PathVariable Long courseId,
             @Valid @RequestBody CreateModuleRequest dto
@@ -135,8 +147,9 @@ public class CourseController {
         courseService.addModule(courseId, dto);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
-
+    
     @PostMapping("/{courseId}/modules/{moduleId}/lessons")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> addLesson(
             @PathVariable Long courseId,
             @PathVariable Long moduleId,

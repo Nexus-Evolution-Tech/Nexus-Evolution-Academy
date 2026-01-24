@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.nexus.evolution.course.CourseCategory;
@@ -25,14 +26,16 @@ public class OfferController {
     public OfferController(OfferService offerService) {
         this.offerService = offerService;
     }
-
+    
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Long> create(@RequestBody CreateOfferRequest dto) {
     	Long id = offerService.create(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
-
+    
     @PutMapping("/{id}/status/{status}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> update(
     	@PathVariable Long id,
     	@Parameter(description = "Status da Oferta", schema = @Schema(implementation = OfferStatus.class))

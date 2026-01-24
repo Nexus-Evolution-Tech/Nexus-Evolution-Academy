@@ -63,7 +63,7 @@ public class GlobalExceptionHandler {
                 .body(new ApiError(
                         500,
                         "INTERNAL_SERVER_ERROR",
-                        "Erro interno inesperado",
+                        "Erro interno inesperado: " + ex.getMessage(),
                         request.getRequestURI()
                 ));
     }

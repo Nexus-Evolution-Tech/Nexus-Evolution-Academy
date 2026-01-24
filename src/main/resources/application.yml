@@ -17,5 +17,9 @@ springdoc:
   swagger-ui:
     operations-sorter: alpha #method
 
+jwt:
+  secret: nexus-evolution-academy-secret-key-32chars
+  expiration: 86400000 # 1 dia em ms
+
 server:
-  port: 8081
+  port: 8080

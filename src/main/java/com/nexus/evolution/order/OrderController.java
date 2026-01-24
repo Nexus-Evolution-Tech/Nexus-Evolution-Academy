@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.nexus.evolution.order.dto.CreateOrderRequest;
@@ -21,13 +22,14 @@ public class OrderController {
     public OrderController(OrderService service) {
         this.service = service;
     }
-
+    
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Long> create(@RequestBody CreateOrderRequest dto) {
         Long id = service.create(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
-
+    
     @GetMapping("/{id}")
     public ResponseEntity<OrderResponse> get(@PathVariable Long id) {
         return ResponseEntity.ok(service.findById(id));
@@ -39,6 +41,7 @@ public class OrderController {
     }
     
     @PatchMapping("/{id}/paid")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> markAsPaid(
             @PathVariable Long id,
             @RequestParam String gatewayReferenceId
@@ -46,8 +49,9 @@ public class OrderController {
         service.markAsPaid(id, gatewayReferenceId);
         return ResponseEntity.noContent().build();
     }
-
+    
     @PatchMapping("/{id}/failed")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> markAsFailed(
             @PathVariable Long id,
             @RequestParam String gatewayReferenceId
@@ -55,7 +59,7 @@ public class OrderController {
         service.markAsFailed(id, gatewayReferenceId);
         return ResponseEntity.noContent().build();
     }
-
+    
     @PatchMapping("/{id}/cancel")
     public ResponseEntity<Void> cancel(@PathVariable Long id) {
         service.cancel(id);
@@ -67,8 +71,9 @@ public class OrderController {
         service.requestRefund(id);
         return ResponseEntity.noContent().build();
     }
-
+    
     @PatchMapping("/{id}/refund/confirm")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> confirmRefund(@PathVariable Long id) {
         service.confirmRefund(id);
         return ResponseEntity.noContent().build();

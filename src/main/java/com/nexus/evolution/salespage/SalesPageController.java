@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -36,8 +37,9 @@ public class SalesPageController {
     public SalesPageController(SalesPageService salesPageService) {
         this.salesPageService = salesPageService;
     }
-
+    
     @PostMapping("/status/{status}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Long> create(
     	@RequestBody CreateSalesPageRequest dto
     ) {
@@ -47,18 +49,21 @@ public class SalesPageController {
     }
     
     @PatchMapping("/{id}/publish")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> publish(@PathVariable Long id) {
         salesPageService.publish(id);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/archive")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> archive(@PathVariable Long id) {
         salesPageService.archive(id);
         return ResponseEntity.noContent().build();
     }
     
     @PostMapping("/{pageId}/sections/type/{type}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> addSection(
             @PathVariable Long pageId,
             @Parameter(description = "Tipo da Seção", schema = @Schema(implementation = SalesSectionType.class))
@@ -70,6 +75,7 @@ public class SalesPageController {
     }
     
     @PatchMapping("{pageId}/section/{sectionId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> updateSection(
             @PathVariable Long pageId,
             @PathVariable Long sectionId,
@@ -80,6 +86,7 @@ public class SalesPageController {
     }
     
     @DeleteMapping("/{pageId}/{sectionId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteSection(
             @PathVariable Long pageId,
             @PathVariable Long sectionId
@@ -89,6 +96,7 @@ public class SalesPageController {
     }
     
     @PatchMapping("/{pageId}/reorder")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> reorder(
             @PathVariable Long pageId,
             @RequestBody ReorderSalesSectionsRequest dto

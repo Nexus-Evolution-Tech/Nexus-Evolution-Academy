@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,8 +33,9 @@ public class PricingPlanController {
     public PricingPlanController(PricingPlanService pricingService) {
         this.pricingService = pricingService;
     }
-
+    
     @PostMapping("/recurrence/{recurrence}/billingIntervalUnit/{billingIntervalUnit}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Long> create(
 		@Parameter(description = "Recorrência do pagamento", schema = @Schema(implementation = Recurrence.class))
         @PathVariable("recurrence") Recurrence recurrence,
@@ -44,8 +46,9 @@ public class PricingPlanController {
         Long id = pricingService.create(dto, recurrence, billingIntervalUnit);
         return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
-
+    
     @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Long> update(
     	@PathVariable Long id,
     	@RequestBody UpdatePricingPlanRequest dto
