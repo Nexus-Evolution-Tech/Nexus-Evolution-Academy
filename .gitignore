@@ -1,3 +1,5 @@
+.env
+
 # Pasta de compilação do Maven (O mais importante!)
 /target/
 !.mvn/wrapper/maven-wrapper.jar

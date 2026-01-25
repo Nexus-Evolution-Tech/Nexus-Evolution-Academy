@@ -28,14 +28,13 @@ public class EnrollmentController {
     }
     
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Long> enroll(@RequestBody CreateEnrollmentRequest dto) {
         Long id = enrollmentService.enrollUser(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
     
     @GetMapping("/my-courses")
-    @PreAuthorize("hasAnyRole('ADMIN', 'STUDENT')")
     public ResponseEntity<List<CourseSummaryResponse>> myCourses(
         @RequestParam Long userId
     ) {
@@ -45,7 +44,7 @@ public class EnrollmentController {
     }
     
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<List<EnrollmentResponse>> list() {
         return ResponseEntity.ok(
             enrollmentService.findAll()
@@ -53,7 +52,7 @@ public class EnrollmentController {
     }
     
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<EnrollmentResponse> getById(
         @PathVariable Long id
     ) {
@@ -63,7 +62,7 @@ public class EnrollmentController {
     }
     
     @PatchMapping("/{id}/status/{status}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> updateStatus(
         @PathVariable Long id,
         @Parameter(description = "Status da matrícula", schema = @Schema(implementation = EnrollmentStatus.class))

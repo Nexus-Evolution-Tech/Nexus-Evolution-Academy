@@ -35,7 +35,7 @@ public class PricingPlanController {
     }
     
     @PostMapping("/recurrence/{recurrence}/billingIntervalUnit/{billingIntervalUnit}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Long> create(
 		@Parameter(description = "Recorrência do pagamento", schema = @Schema(implementation = Recurrence.class))
         @PathVariable("recurrence") Recurrence recurrence,
@@ -48,7 +48,7 @@ public class PricingPlanController {
     }
     
     @PatchMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Long> update(
     	@PathVariable Long id,
     	@RequestBody UpdatePricingPlanRequest dto

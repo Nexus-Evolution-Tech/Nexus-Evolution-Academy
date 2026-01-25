@@ -35,7 +35,7 @@ public class CourseController {
     }
     
     @PostMapping("/category/{category}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Long> create(
     		@Parameter(description = "Categoria do curso", schema = @Schema(implementation = CourseCategory.class))
             @PathVariable("category") CourseCategory category,
@@ -46,7 +46,6 @@ public class CourseController {
     }
     
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'STUDENT')")
     public ResponseEntity<List<CourseSummaryResponse>> list() {
         return ResponseEntity.ok(courseService.findAll());
     }
@@ -57,7 +56,7 @@ public class CourseController {
     }
     
     @PatchMapping("/{id}/category/{category}/status/{status}") // parcial update: null não é atualizado
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> update(
             @PathVariable Long id,
             @Parameter(description = "Categoria do curso", schema = @Schema(implementation = CourseCategory.class))
@@ -71,7 +70,7 @@ public class CourseController {
     }
     
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         courseService.delete(id);
         return ResponseEntity.noContent().build();
@@ -79,7 +78,7 @@ public class CourseController {
     
     //Modules
     @PatchMapping("/{courseId}/modules/{moduleId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> updateModule(
             @PathVariable Long courseId,
             @PathVariable Long moduleId,
@@ -89,7 +88,7 @@ public class CourseController {
     }
     
     @DeleteMapping("/{courseId}/modules/{moduleId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> deleteModule(
             @PathVariable Long courseId,
             @PathVariable Long moduleId) {
@@ -98,7 +97,7 @@ public class CourseController {
     }
     
     @PostMapping("/{courseId}/modules/reorder")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> reorderModules(
             @PathVariable Long courseId,
             @RequestBody ReorderRequest dto) {
@@ -108,7 +107,7 @@ public class CourseController {
 
     // Lessons
     @PatchMapping("/{courseId}/modules/{moduleId}/lessons/{lessonId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> updateLesson(
             @PathVariable Long courseId,
             @PathVariable Long moduleId,
@@ -119,7 +118,7 @@ public class CourseController {
     }
     
     @DeleteMapping("/{courseId}/modules/{moduleId}/lessons/{lessonId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> deleteLesson(
             @PathVariable Long courseId,
             @PathVariable Long moduleId,
@@ -129,7 +128,7 @@ public class CourseController {
     }
     
     @PostMapping("/{courseId}/modules/{moduleId}/lessons/reorder")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> reorderLessons(
             @PathVariable Long courseId,
             @PathVariable Long moduleId,
@@ -139,7 +138,7 @@ public class CourseController {
     }
     
     @PostMapping("/{courseId}/modules")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> addModule(
             @PathVariable Long courseId,
             @Valid @RequestBody CreateModuleRequest dto
@@ -149,7 +148,7 @@ public class CourseController {
     }
     
     @PostMapping("/{courseId}/modules/{moduleId}/lessons")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> addLesson(
             @PathVariable Long courseId,
             @PathVariable Long moduleId,

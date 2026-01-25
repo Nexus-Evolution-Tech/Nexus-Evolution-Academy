@@ -25,14 +25,25 @@ public class UserService {
     }
     
     @Transactional
-    public Long create(CreateUserRequest dto, Role role) {
-        User user = new User();
-        user.setName(dto.name());
-        user.setEmail(dto.email());
-        user.setPassword(passwordEncoder.encode(dto.password()));
-        user.setRole(role);
+    public void promoteToAdmin(Long id) {
+        User user = findUser(id);
         
-        return userRepository.save(user).getId();
+        if (user.getRole() == Role.ADMIN) {
+            return; // já é admin, não faz nada
+        }
+
+        user.setRole(Role.ADMIN);
+    }
+    
+    @Transactional
+    public void unpromoteToStudent(Long id) {
+        User user = findUser(id);
+        
+        if (user.getRole() == Role.STUDENT) {
+            return; // já é student, não faz nada
+        }
+
+        user.setRole(Role.STUDENT);
     }
     
     @Transactional(readOnly = true)
@@ -42,21 +53,18 @@ public class UserService {
     
     @Transactional(readOnly = true)
     public UserResponse findById(Long id) {
-    	User user = userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuário", id));
+    	User user = findUser(id);
 
         return mapToResponse(user);
     }
     
     @Transactional
-    public void update(Long id, UpdateUserRequest dto, Role role) {
+    public void update(Long id, UpdateUserRequest dto) {
         // No Spring Data JPA, o .save() atualiza se o ID já existir no banco
-    	User user = userRepository.findById(id)
-    			.orElseThrow(() -> new ResourceNotFoundException("Usuário", id));
+    	User user = findUser(id);
     	
     	user.setName(dto.name());
     	user.setEmail(dto.email());
-    	user.setRole(role);
     }
     
     public void deleteById(Long id) {
@@ -73,5 +81,10 @@ public class UserService {
     			user.getEmail(),
     			user.getRole()
     		);
+    }
+    
+    private User findUser(Long id) {
+    	return userRepository.findById(id)
+    			.orElseThrow(() -> new ResourceNotFoundException("Usuário", id));
     }
 }

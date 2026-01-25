@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/nexus
-    username: nexus
-    password: nexus123
+    url: jdbc:postgresql://localhost:5432/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
 
   jpa:
     hibernate:
@@ -15,11 +15,21 @@ spring:
 
 springdoc:
   swagger-ui:
-    operations-sorter: alpha #method
+    operations-sorter: alpha
 
 jwt:
-  secret: nexus-evolution-academy-secret-key-32chars
+  secret: ${JWT_SECRET}
   expiration: 86400000 # 1 dia em ms
 
 server:
-  port: 8080
+  port: 8081
+
+app:
+  frontend:
+    confirm-url: http://localhost:3000/cxonfirm-email
+
+brevo:
+  api-key: ${BREVO_API_KEY}
+  sender:
+    name: Nexus Evolution Academy
+    email: ${DOMAIN_EMAIL}

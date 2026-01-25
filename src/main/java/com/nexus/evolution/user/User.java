@@ -3,7 +3,6 @@ package com.nexus.evolution.user;
 import java.util.Collection;
 import java.util.List;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -36,6 +35,8 @@ public class User implements UserDetails {
 	@Column(nullable = false)
 	@Enumerated(EnumType.STRING)
 	private Role role;
+	
+	private Boolean active = true;
 	
 	 /* ===== Spring Security ===== */
 

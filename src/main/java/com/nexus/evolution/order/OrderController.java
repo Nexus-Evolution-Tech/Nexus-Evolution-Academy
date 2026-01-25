@@ -24,7 +24,7 @@ public class OrderController {
     }
     
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Long> create(@RequestBody CreateOrderRequest dto) {
         Long id = service.create(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(id);
@@ -41,7 +41,7 @@ public class OrderController {
     }
     
     @PatchMapping("/{id}/paid")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> markAsPaid(
             @PathVariable Long id,
             @RequestParam String gatewayReferenceId
@@ -51,7 +51,7 @@ public class OrderController {
     }
     
     @PatchMapping("/{id}/failed")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> markAsFailed(
             @PathVariable Long id,
             @RequestParam String gatewayReferenceId
@@ -73,7 +73,7 @@ public class OrderController {
     }
     
     @PatchMapping("/{id}/refund/confirm")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> confirmRefund(@PathVariable Long id) {
         service.confirmRefund(id);
         return ResponseEntity.noContent().build();

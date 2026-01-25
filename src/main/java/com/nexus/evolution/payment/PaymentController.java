@@ -13,7 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RestController
 @RequestMapping("api/v1/payments")
 @Tag(name = "Pagamentos", description = "Endpoint para gerenciar pagamentos com Stripe")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
 public class PaymentController {
 
     private final PaymentService service;

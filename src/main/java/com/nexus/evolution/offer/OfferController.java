@@ -28,14 +28,14 @@ public class OfferController {
     }
     
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Long> create(@RequestBody CreateOfferRequest dto) {
     	Long id = offerService.create(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
     
     @PutMapping("/{id}/status/{status}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> update(
     	@PathVariable Long id,
     	@Parameter(description = "Status da Oferta", schema = @Schema(implementation = OfferStatus.class))

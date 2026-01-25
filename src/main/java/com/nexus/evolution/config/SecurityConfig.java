@@ -33,6 +33,8 @@ public class SecurityConfig {
                 // ÚNICA rota pública
                 .requestMatchers(
                     "/auth/login",
+                    "/auth/register",
+                    "/auth/confirm",
                     "/swagger-ui/**",
                     "/v3/api-docs/**"
                 ).permitAll()

@@ -40,7 +40,7 @@ public class ProductController {
     }
 
     @PostMapping("/type/{type}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Long> create(
 		@Parameter(description = "Tipo do produto", schema = @Schema(implementation = ProductType.class))
         @PathVariable("type") ProductType type,
@@ -56,7 +56,7 @@ public class ProductController {
     }
     
     @PatchMapping("/{id}/type/{type}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> update(
 	    @PathVariable Long id,
 	    @Parameter(description = "Tipo do produto", schema = @Schema(implementation = ProductType.class))

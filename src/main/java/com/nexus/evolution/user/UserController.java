@@ -35,18 +35,22 @@ public class UserController {
         this.userService = userService;
     }
     
-    @PostMapping("/role/{role}")
-    @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Cria um novo usuário")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Long> create(
-            @Parameter(description = "Tipo do usuário", schema = @Schema(implementation = Role.class))
-            @PathVariable("role") Role role,
-            @RequestBody CreateUserRequest dtoBody // se quiser receber mais campos no body
-    ) {
-        // se preferir, sobrescreve dtoBody.type() com o path var 'type' antes de criar
-        Long id = userService.create(dtoBody, role);
-        return ResponseEntity.status(HttpStatus.CREATED).body(id);
+    @PatchMapping("/{id}/promote")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
+    @Operation(summary = "Promover usuário para ADMIN")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public ResponseEntity<Void> promoteToAdmin(@PathVariable Long id) {
+        userService.promoteToAdmin(id);
+        return ResponseEntity.noContent().build();
+    }
+    
+    @PatchMapping("/{id}/unpromote")
+    @PreAuthorize("hasRole('OWNER')") // esse é o diferencial de OWNER para ADMIN
+    @Operation(summary = "Despromover usuário para STUDENT")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public ResponseEntity<Void> unpromoteToStudent(@PathVariable Long id) {
+        userService.unpromoteToStudent(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping
@@ -61,24 +65,21 @@ public class UserController {
         return ResponseEntity.ok(userService.findById(id));
     }
     
-    @PatchMapping("/{id}/role/{role}")
+    @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Atualizar um usuário")
-    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> updateType(
             @PathVariable Long id,
-            @Parameter(description = "Novo tipo do usuário", schema = @Schema(implementation = Role.class))
-            @PathVariable("role") Role role,
             @RequestBody UpdateUserRequest dtoBody
     ) {
-        userService.update(id, dtoBody, role);
+        userService.update(id, dtoBody);
         return ResponseEntity.noContent().build();
     }
     
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Excluir um usuário")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         userService.deleteById(id);
         return ResponseEntity.noContent().build();
