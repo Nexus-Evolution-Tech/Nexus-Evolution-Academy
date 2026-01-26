@@ -8,8 +8,14 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import com.nexus.evolution.chat.ChatMessage;
+import com.nexus.evolution.chat.CourseChatService;
+import com.nexus.evolution.chat.dto.ChatMessageResponse;
+import com.nexus.evolution.chat.dto.ChatResponse;
+import com.nexus.evolution.chat.dto.SendMessageRequest;
 import com.nexus.evolution.course.dto.CourseResponse;
 import com.nexus.evolution.course.dto.CourseSummaryResponse;
 import com.nexus.evolution.course.dto.CreateCourseRequest;
@@ -21,6 +27,7 @@ import com.nexus.evolution.course.dto.UpdateLessonRequest;
 import com.nexus.evolution.course.dto.UpdateModuleRequest;
 import com.nexus.evolution.user.Role;
 
+import java.nio.file.attribute.UserPrincipal;
 import java.util.List;
 
 @RestController
@@ -29,9 +36,11 @@ import java.util.List;
 public class CourseController {
 
     private final CourseService courseService;
+    private final CourseChatService chatService;
 
-    public CourseController(CourseService courseService) {
+    public CourseController(CourseService courseService, CourseChatService chatService) {
         this.courseService = courseService;
+        this.chatService = chatService;
     }
     
     @PostMapping("/category/{category}")
@@ -156,5 +165,25 @@ public class CourseController {
     ) {
         courseService.addLesson(courseId, moduleId, dto);
         return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+    
+    @GetMapping("/{courseId}/chat")
+    public ChatResponse getChat(
+            @PathVariable Long courseId,
+            @RequestParam("userId") Long userId // ou do JWT
+    ) {
+        return chatService.getChat(userId, courseId);
+    }
+    
+    @PostMapping("/{courseId}/chat/messages")
+    public ChatMessageResponse sendMessage(
+            @PathVariable Long courseId,
+            @RequestParam Long userId,
+            @RequestBody SendMessageRequest request) {
+
+        ChatMessage msg =
+            chatService.sendMessage(userId, courseId, request.message());
+
+        return ChatMessageResponse.from(msg);
     }
 }
