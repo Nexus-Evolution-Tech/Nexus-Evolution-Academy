@@ -48,7 +48,7 @@ public class UserService {
     
     @Transactional(readOnly = true)
     public List<UserResponse> findAll() {
-        return userRepository.findAll().stream().map(this::mapToResponse).toList();
+        return userRepository.findAllByActiveTrue().stream().map(this::mapToResponse).toList();
     }
     
     @Transactional(readOnly = true)
@@ -67,11 +67,15 @@ public class UserService {
     	user.setEmail(dto.email());
     }
     
+    @Transactional
     public void deleteById(Long id) {
-        if (!userRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Usuário", id);
+        User user = findUser(id);
+
+        if (Boolean.FALSE.equals(user.getActive())) {
+            return;
         }
-        userRepository.deleteById(id);
+
+        user.setActive(false);
     }
     
     private UserResponse mapToResponse(User user) {
@@ -84,7 +88,7 @@ public class UserService {
     }
     
     private User findUser(Long id) {
-    	return userRepository.findById(id)
-    			.orElseThrow(() -> new ResourceNotFoundException("Usuário", id));
+        return userRepository.findByIdAndActiveTrue(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Usuário", id));
     }
 }
