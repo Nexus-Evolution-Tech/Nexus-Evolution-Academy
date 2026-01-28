@@ -1,49 +1,79 @@
 package com.nexus.evolution.payment;
 
+import com.nexus.evolution.payment.dto.CreatePaymentRequest;
+import com.nexus.evolution.payment.dto.CreatePaymentResponse;
+import com.stripe.exception.SignatureVerificationException;
+import com.stripe.model.Event;
+import com.stripe.model.PaymentIntent;
+import com.stripe.net.Webhook;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import com.nexus.evolution.payment.dto.CreatePaymentRequest;
-import com.nexus.evolution.product.ProductType;
-
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 @RestController
-@RequestMapping("api/v1/payments")
-@Tag(name = "Pagamentos", description = "Endpoint para gerenciar pagamentos com Stripe")
-@PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
+@RequestMapping("/api/v1/payments")
+@Tag(name = "Pagamentos", description = "Endpoint para Gerenciar Pagamentos com Stripe")
 public class PaymentController {
 
-    private final PaymentService service;
+    private final PaymentService paymentService;
 
-    public PaymentController(PaymentService service) {
-        this.service = service;
+    @Value("${stripe.webhook.secret}")
+    private String webhookSecret;
+
+    public PaymentController(PaymentService paymentService) {
+        this.paymentService = paymentService;
     }
 
-    @PostMapping("/method/{method}")
-    public Long create(
-		@Parameter(description = "Método de pagamento", schema = @Schema(implementation = PaymentMethod.class))
-        @PathVariable("method") PaymentMethod method,
-    	@RequestBody CreatePaymentRequest dto
+    /* ================= ENDPOINT USADO PELO FRONTEND ================= */
+
+    @PostMapping
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
+    public CreatePaymentResponse create(
+            @RequestBody CreatePaymentRequest request
     ) {
-        return service.create(dto, method, "{}"); // rawPayload vazio se não houver webhook
+        return paymentService.createPayment(request);
     }
 
-    // Endpoint que o gateway chama (webhook)
-    @PostMapping("/webhook/{paymentId}/status/{status}")
+    /* ================= ENDPOINT USADO PELO STRIPE (WEBHOOK) ================= */
+
+    @PostMapping("/webhook/stripe")
     public void webhook(
-            @PathVariable Long paymentId,
             @RequestBody String payload,
-            @Parameter(description = "Status do pagamento", schema = @Schema(implementation = PaymentStatus.class))
-            @PathVariable("status") PaymentStatus status,
-            @RequestParam String gatewayReferenceId
+            @RequestHeader("Stripe-Signature") String signature
     ) {
-    	if (status == PaymentStatus.PAID) {
-    	    service.markAsPaid(paymentId, gatewayReferenceId);
-    	} else if (status == PaymentStatus.FAILED) {
-    	    service.markAsFailed(paymentId);
-    	}
+
+        Event event;
+        try {
+            event = Webhook.constructEvent(
+                    payload,
+                    signature,
+                    webhookSecret
+            );
+        } catch (SignatureVerificationException e) {
+            throw new RuntimeException("Webhook Stripe inválido", e);
+        }
+
+        PaymentIntent intent = (PaymentIntent)
+                event.getDataObjectDeserializer()
+                        .getObject()
+                        .orElseThrow();
+
+        switch (event.getType()) {
+            case "payment_intent.succeeded" ->
+                    paymentService.handlePaymentSucceeded(intent, payload);
+
+            case "payment_intent.payment_failed" ->
+                    paymentService.handlePaymentFailed(intent, payload);
+
+            case "payment_intent.canceled" ->
+                    paymentService.handlePaymentCanceled(intent, payload);
+
+            default -> {
+                // ignora
+            }
+        }
     }
 }

@@ -27,6 +27,8 @@ public class Payment {
     private PaymentMethod method; // ex: PIX, CREDIT_CARD, BILLET
 
     private LocalDateTime paidAt;
+    
+    private String gatewayReferenceId; // id do pagamento no gateway
 
     @Lob
     private String rawPayload; // JSON do webhook, para auditoria

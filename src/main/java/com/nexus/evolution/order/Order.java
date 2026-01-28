@@ -1,5 +1,6 @@
 package com.nexus.evolution.order;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDateTime;
 
@@ -30,8 +31,8 @@ public class Order {
 
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
-
-    private String gatewayReferenceId; // id do pagamento no gateway
+    
+    private BigDecimal total;
 
     private Instant createdAt;
 }

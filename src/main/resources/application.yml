@@ -38,3 +38,7 @@ gemini:
   api:
     key: ${GEMINI_API_KEY}
 
+stripe:
+  secret-key: sk_test_51Sr33xFKYTw7BdzL7TEdAoCOzv9h8onPeCC6S3S5G48ocDQv6AVWzlxVAuKu1Suo8eH0uv1ZrlsAlHlGvkiok4vt00yqLxYQqD
+  webhook:
+    secret: whsec_8107af3be99039a820de1b2253fd272342ecb8fca86ac111dd6b13465ece0377

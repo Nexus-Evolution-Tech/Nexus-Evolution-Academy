@@ -43,20 +43,18 @@ public class OrderController {
     @PatchMapping("/{id}/paid")
     @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> markAsPaid(
-            @PathVariable Long id,
-            @RequestParam String gatewayReferenceId
+            @PathVariable Long id
     ) {
-        service.markAsPaid(id, gatewayReferenceId);
+        service.markAsPaid(id);
         return ResponseEntity.noContent().build();
     }
     
     @PatchMapping("/{id}/failed")
     @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> markAsFailed(
-            @PathVariable Long id,
-            @RequestParam String gatewayReferenceId
+            @PathVariable Long id
     ) {
-        service.markAsFailed(id, gatewayReferenceId);
+        service.markAsFailed(id);
         return ResponseEntity.noContent().build();
     }
     

@@ -1,5 +1,7 @@
 package com.nexus.evolution.order.dto;
 
+import java.math.BigDecimal;
+
 import com.nexus.evolution.order.OrderStatus;
 
 public record OrderResponse(
@@ -7,6 +9,6 @@ public record OrderResponse(
 	    OrderStatus status,
 	    Long userId,
 	    Long offerId,
-	    String gatewayReferenceId
+	    BigDecimal total
 	) {}
 

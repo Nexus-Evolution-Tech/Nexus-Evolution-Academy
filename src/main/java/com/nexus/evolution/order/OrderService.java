@@ -56,14 +56,13 @@ public class OrderService {
     }
 
     @Transactional
-    public void markAsPaid(Long orderId, String gatewayReferenceId) {
+    public void markAsPaid(Long orderId) {
         Order order = orderRepository.findById(orderId).orElseThrow();
         order.setStatus(OrderStatus.PAID);
-        order.setGatewayReferenceId(gatewayReferenceId);
     }
     
     @Transactional
-    public void markAsFailed(Long orderId, String gatewayReferenceId) {
+    public void markAsFailed(Long orderId) {
         Order order = orderRepository.findById(orderId).orElseThrow();
         order.setStatus(OrderStatus.FAILED);
     }
@@ -93,7 +92,7 @@ public class OrderService {
                 order.getStatus(),
                 order.getUser().getId(),
                 order.getOffer().getId(),
-                order.getGatewayReferenceId()
+                order.getTotal()
             );
     }
     
